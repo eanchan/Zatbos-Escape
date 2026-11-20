@@ -9,7 +9,7 @@ wait 0.9
 shift            # shoot the block at the edge
 wait 0.4
 hold left
-until x < 7.8
+until x < 6.8
 hold none
 wait 0.3
 jump 0.4

@@ -449,19 +449,24 @@ namespace LetterPlatformer.Game
             {
                 // Just sprung: a big overshoot that wobbles out...
                 _boing += dt;
-                squash *= 1f + 0.35f * Mathf.Exp(-5f * _boing) * Mathf.Sin(_boing * 26f);
+                squash *= 1f + 0.18f * Mathf.Exp(-6f * _boing) * Mathf.Sin(_boing * 26f);
                 if (_boing > 1.2f) _boing = -1f;
             }
+            float shrinkX = 1f, shrinkY = 1f;
             if (p.SpringHold > 0f)
             {
-                // ...then settles slowly down towards z's height before it really is z again.
-                float settle = Mathf.Clamp01(1f - p.SpringHold / World.SpringHoldSeconds);
-                float zh = LetterForms.Get(char.ToLowerInvariant(p.Form.Glyph))?.Height ?? p.Form.Height;
-                squash *= Mathf.Lerp(1f, zh / p.Form.Height, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 1f, settle)));
+                // ...then shrinks slowly down to exactly z's size before it really is z again.
+                float settle = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 1f, 1f - p.SpringHold / World.SpringHoldSeconds));
+                LetterForm small = LetterForms.Get(char.ToLowerInvariant(p.Form.Glyph));
+                if (small != null)
+                {
+                    shrinkX = Mathf.Lerp(1f, small.Width / p.Form.Width, settle);
+                    shrinkY = Mathf.Lerp(1f, small.Height / p.Form.Height, settle);
+                }
             }
             _player.localPosition = pos;
             _player.localRotation = rot;
-            _player.localScale = new Vector3(stretchX / squash, squash, 1f);
+            _player.localScale = new Vector3(stretchX / squash * shrinkX, squash * shrinkY, 1f);
             UpdateSpringBar(p, pos);
             _flash = Mathf.MoveTowards(_flash, 0f, dt);
             Color c = _flash > 0f ? Palette.Danger : Palette.ForLetter(p.Form.Glyph);

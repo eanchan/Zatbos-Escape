@@ -558,12 +558,12 @@ namespace LetterPlatformer.Game
             _hud.transform.SetParent(root, false);
             Stretch((RectTransform)_hud.transform);
             _hudLevel = Label(_hud.transform, "Level", new Vector2(0f, 1f), new Vector2(40f, -28f), 30f, Palette.Text, TextAlignmentOptions.TopLeft);
-            _hudShifts = Label(_hud.transform, "Shifts", new Vector2(1f, 1f), new Vector2(-40f, -28f), 30f, Palette.Station, TextAlignmentOptions.TopRight);
-            _hudTime = Label(_hud.transform, "Time", new Vector2(1f, 1f), new Vector2(-40f, -68f), 22f, Palette.WithAlpha(Palette.Text, 0.4f), TextAlignmentOptions.TopRight);
+            _hudShifts = Label(_hud.transform, "Shifts", new Vector2(0f, 1f), new Vector2(40f, -70f), 24f, Palette.Station, TextAlignmentOptions.TopLeft);
+            _hudTime = Label(_hud.transform, "Time", new Vector2(0f, 1f), new Vector2(40f, -102f), 18f, Palette.WithAlpha(Palette.Text, 0.4f), TextAlignmentOptions.TopLeft);
             _hudHint = Label(_hud.transform, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 20f), 20f, Palette.WithAlpha(Palette.Text, 0.35f), TextAlignmentOptions.Bottom);
             // Restart is the one key you always need in a puzzle game: keep it in plain sight.
-            _hudRestart = Label(_hud.transform, "Restart", new Vector2(0f, 1f), new Vector2(40f, -76f), 30f, Palette.Accent, TextAlignmentOptions.TopLeft);
-            _hudRestart.text = "<mark=#E8C35A33 padding=\"12,12,4,4\"> R </mark>  restart";
+            _hudRestart = Label(_hud.transform, "Restart", new Vector2(1f, 1f), new Vector2(-48f, -22f), 46f, Palette.Accent, TextAlignmentOptions.TopRight);
+            _hudRestart.text = "<mark=#E8C35A55 padding=\"18,18,6,6\"><b> R </b></mark>   restart";
             _hudHint.text = "move  arrows / A D      jump  space      SHIFT  shift / X      restart  R      pause  esc";
             _hud.SetActive(false);
 
