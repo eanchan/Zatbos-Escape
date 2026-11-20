@@ -91,9 +91,14 @@ replay each one and require a finish with no deaths.
 
 ## Next
 
-- Playtest pass (human): difficulty curve, notes wording, whether shift counts feel worth chasing.
-- More levels toward ~18: a word-puzzle finale (letters on plates spell a word), more `l`/`L` and hazard rooms,
-  bridges (`_`, built and tested but unused so far).
+Notes from the designer (Nov 20, to do):
+- Wound-up z should only shrink vertically (keep z's width, just squat down).
+- 04 wind up: make the player go left and jump up onto a platform first to get the shift.
+- 05 squish: the number should patrol in the way of the jump-up point, so you have to go past it, squish the number
+  first, then come back and jump up.
+
+Later:
+- Playtest pass (human): difficulty curve, notes wording.
+- More levels; a word-puzzle finale (letters on plates spell a word); bridges (`_`) and water still unused.
 - Name the game (title screen says "letter platformer").
-- Art pass per the art bible (bloom, glyph sprites, drifting-letter backdrop) once the levels settle.
-- itch page + WebGL build (`LetterPlatformer/Build WebGL`).
+- Art pass once the new art direction is decided (placeholder until then).
