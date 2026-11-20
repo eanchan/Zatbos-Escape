@@ -1,0 +1,10 @@
+shift            # A won't fit the tunnel
+hold right
+until x > 22
+shift            # back to A
+until x > 25.3
+hold none
+wait 0.2
+jump
+wait 1.2
+hold right

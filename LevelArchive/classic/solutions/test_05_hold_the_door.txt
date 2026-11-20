@@ -1,0 +1,12 @@
+hold left
+until x < 10.8
+jump             # up onto the shelf, beside the crate
+wait 0.1
+until grounded
+jump 0.25        # hop over the crate
+until x < 5.6
+hold none
+until grounded
+shift            # A, behind the crate
+hold right
+until doors open # crate drops onto the plate

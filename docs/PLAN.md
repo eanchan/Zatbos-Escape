@@ -1,33 +1,99 @@
-# Second game: letter platformer (draft plan)
+# Letter platformer (working title): plan
 
-Status: **project created** (Unity 6.3 URP 2D, repo `letter-platformer`); gameplay not started. Moved here from GLYPH WAR's `docs/PLATFORMER_PLAN.md`.
+Status: **playable start to finish** in placeholder art (grey boxes + glyphs): 6 levels on the shift rules, title / pause / options / level select / custom
+levels / level-complete card, saved progress, synth SFX + music, and a level editor that ships in every build (the team
+makes levels in the web build and sends them over). Jam: GitHub Game Off 2026, closes ~Dec 1; a second entry is
+allowed (separate from GLYPH WAR).
 
-## Setup recommendation
-
-| Question | Recommendation | Why |
-|---|---|---|
-| Same project or new? | **New Unity project + new GitHub repo** (e.g. `game-off-2026-platformer`) | Separate builds, itch pages and history; no risk to GLYPH WAR; one Editor per project. |
-| Reuse from here | Copy, don't link (for the jam) | `Tools/gen_glyphs.py`, `Tools/gen_sfx.py`, `Tools/run-tests.sh`, `Tools/poll-playmode.sh`, `Tools/compress-video.sh`, the `GameContentBuilder` pattern, `LetterCharacter`/`LetterForm` data, `GameSettings` + options menu, `Palette` (or a new one). |
-| Two jam entries? | **Check the Game Off rules / itch jam page** | If only one entry is allowed: ship the platformer as the main game with GLYPH WAR as an unlockable "Arcade" mode (scene in the same build). |
-
-Steps that need you: name the game; approve creating the project folder, the Unity project (`unity projects create`, URP 2D template, Unity 6.3) and the GitHub repo.
+Direction (Nov 19): hand-crafted levels, slow-paced and gentle, a bit more story with very small cut-scenes. A new art
+direction is coming, so visuals stay placeholder (no neon, no post-processing, TMP's default font) until then.
 
 ## Pitch
 
-You are a letter. The world is made of type. SHIFT changes what you are — and what you can do — so getting from A to B is the puzzle.
+You are a letter. The world is made of type. SHIFT changes what you are, and with it what you can do, so getting from
+the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or an action game.
 
-- **Lowercase / UPPERCASE as the core verb.** Shift toggles form (no meter, or a limited number of shifts per room).
-  - `a`: small, light, jumps high, fits through gaps, gets blown by wind, can't push.
-  - `A`: big, heavy, short jumps, sinks in water, pushes blocks, holds down switches, smashes cracked tiles.
-- **Letters as characters, picked per level or swapped at "keys":** `o` rolls and bounces (momentum puzzles); `l` is thin and tall (wedges, reaches high ledges); `i`'s dot detaches (a remote switch); `j`/`f` hook onto ledges; `T` is a platform for nothing else.
-- **Words are the puzzles.** Doors open when the letters on pressure plates spell a word; carry/rearrange letters (`A`, `T`, `C` → `CAT`). Typography as level art: underscores are bridges, periods are buttons, quotation marks are springs, brackets `( )` are halfpipes.
-- **Numbers are hazards, not hordes.** Fewer enemies: a `7` patrols, a `0` rolls, a `%` orbits; mostly obstacles to route around. GLYPH WAR's symbols can return as hazards (the `^` streak, `@` pull, `( )` beams).
-- **Pace:** short single-screen rooms (30–90 s), quick restart, ~15–25 rooms for the jam.
+## Rules
 
-## First milestone (one sitting)
+- **Shifts are pickups** (`!`, drawn ↑). a becomes A exactly on the pickup's spot with no momentum (mid-air: straight
+  down; landing hard breaks `+`).
+- **A is a turret.** No walking or jumping. Hold ← / → to lean; held long enough (0.45 s) it tips over that way, a slow
+  0.7 s fall pivoting on its foot (about 1.6 tiles). Letting go settles it; pushing the other way steadies it. It can't
+  get back up; mostly over an edge it topples off; something in the way stops the lean at a wobble. **Shift fires** out
+  of the tip (never while leaning or falling) and turns you back into a. Shots break `+`, destroy numbers, and knock a crate 2 tiles (sideways it slides,
+  pushing crates in the way; from below it pops up 2 tiles and falls back).
+- **z is a spring.** A shift winds it up: small (0.6 x 0.3) with a bobbing ↑; only a wound z fits under a low ceiling
+  `=` (a 0.4-tall gap; a is 0.7, z 0.6). **Shift** lets it go: tall Z fires crates above it up (~5 tiles), breaks `+`, and squishes numbers against a roof
+  within 2 tiles, including a number riding a crate it fires (the crate then falls back in place). Z settles slowly
+  back to z (1.1 s).
+- **Numbers**: `1`-`6` static, `7` patrols, `8` up/down, `0` rolls, `9` charges (waits until it sees you on its level,
+  then runs at you).
+- **Plates and doors are wired**: `wire N: x y, ...` in the level header; a door opens while every plate on its wire is
+  pressed. Unwired ones form one group (all unwired plates open all unwired doors).
+- **Notes** can wait: `note x y after 2: text` only appears once you've collected 2 shifts.
+- o/O (roller / heavy roller) still exist in the game code and tests, but are hidden from the editor until they get
+  shift rules (`LevelEditor.HiddenFamilies`). l/L are gone.
+- Code: `Sim/WorldTurret.cs`; tests `Tests/EditMode/StandardRulesTests.cs`.
 
-1. Project + repo + CI script copied from here; tests running.
-2. Character controller (2D physics, coyote time, jump buffer) for `a`/`A` with the Shift toggle; tests for jump heights and that `A` can't fit a 1-tile gap that `a` can.
-3. Tilemap room loader (rooms authored as text files of glyphs — very on-theme and easy for an agent to edit and test).
-4. Three rooms: a gap only `a` fits, a block only `A` can push, both together.
-5. Same polish floor as GLYPH WAR: title/options/pause, music, SFX.
+| # | Level | Teaches |
+|---|---|---|
+| 01 | point and shoot | grow on the ground, shoot up through a crack, jump through; (note appears) lean, tip, shoot a wall |
+| 02 | heavy drop | jump into a shift: A drops through cracks; a `9` at the exit charges; tip towards it, fire |
+| 03 | topple | walk under the first shift, use the second to shoot the edge block, come back for the first, topple off |
+| 04 | wind up | a wound z slides under a low ceiling `=`, snaps up through cracks, settles, hops up |
+| 05 | squish | a `7` patrols a hallway floored with crates; fire the crate under it into the roof; spring pad up |
+| 06 | launch | a crate on a shelf is fired up through a one-way bridge onto a plate; the door opens |
+
+The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
+
+## Level structure
+
+- Most levels are one fixed 32×18 screen. Multi-screen levels slide the camera between fixed screens (one
+  CinemachineCamera per screen, priority switch, 0.5 s ease).
+- Flow: **Start** → level 1 → finishing one loads the next → "the end". **Continue** resumes at the first unfinished
+  level; **level select** unlocks a level once the previous one is done.
+
+## Level file format
+
+Text files in `Assets/Resources/Levels/` (whole screens of 32×18). Header lines, `---`, then the grid (top row first).
+
+```
+title: mind the gap
+start: a
+note 6 9: text shown in the level   (column, row from the top-left)
+note 6 8 after 2: shown once you've collected 2 shifts
+wire 1: 5 1, 12 1                   (plate/door cells x y from the bottom-left on wire 1)
+---
+################################
+#*.............#.....#........>#
+################################
+```
+
+Legend rule: **symbols = terrain, letters = swap stations, digits = hazards.** Unknown glyphs fail parsing (and tests).
+
+| Glyph | Meaning | Glyph | Meaning |
+|---|---|---|---|
+| `.` | empty | `#` | solid |
+| `+` | cracked | `&` | crate |
+| `_` | one-way bridge (down to drop) | `"` | spring (light letters) |
+| `^` | updraft (light letters) | `~` | water |
+| `-` | pressure plate | `\|` | door (open while every plate on its wire is pressed) |
+| `*` | start | `>` | exit |
+| `a` `o` `z` | swap station | `0`–`9` | hazard (`9` charges) |
+| `!` | shift pickup (↑) | `=` | low ceiling (0.4 gap: wound z only) |
+
+Levels are made in the in-game **level editor** (`docs/LEVEL_EDITOR.md`): paint, Tab to test, pause/edit/resume
+mid-run, test from any cell as any letter, jump arcs, save states, and a clean run to the exit saves itself as the
+solution. Drafts live in `Assets/LevelDrafts`.
+
+Every level has a solution script in `Assets/Tests/Solutions/<id>.txt` (see `Sim/SolutionRunner.cs`); EditMode tests
+replay each one and require a finish with no deaths.
+
+## Next
+
+- Playtest pass (human): difficulty curve, notes wording, whether shift counts feel worth chasing.
+- More levels toward ~18: a word-puzzle finale (letters on plates spell a word), more `l`/`L` and hazard rooms,
+  bridges (`_`, built and tested but unused so far).
+- Name the game (title screen says "letter platformer").
+- Art pass per the art bible (bloom, glyph sprites, drifting-letter backdrop) once the levels settle.
+- itch page + WebGL build (`LetterPlatformer/Build WebGL`).

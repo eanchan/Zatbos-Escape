@@ -3,47 +3,72 @@ using UnityEngine;
 namespace LetterPlatformer.Core
 {
     /// <summary>
-    /// Art bible "Neon Type": flat glyphs on a near-black court; everything that fights, glows (bloom).
-    /// You are cool cyan/lime, numbers are violet→magenta→orange by value, powered-up symbols are hot red,
-    /// SHIFT keys are mint, money/CAPS are gold. Every colour in the game reads from here (see docs/ART_BIBLE.md).
+    /// Placeholder colours (greybox). The real art direction isn't decided yet, so nothing here is meant to look final:
+    /// flat greys for the world, one plain colour per thing so puzzles read. Every colour in the game reads from here.
     /// </summary>
     public static class Palette
     {
-        public static readonly Color Background = Hex(0x0A0C18);
-        public static readonly Color Grid = Hex(0x252E58);
-        public static readonly Color Wall = Hex(0x3A4785);
+        public static readonly Color Background = Hex(0x2B2D31);
+        public static readonly Color Grid = Hex(0x45484F);
+        public static readonly Color Wall = Hex(0x8A8F98);
 
-        public static readonly Color Player = Hex(0x19D3F0);       // a
-        public static readonly Color PlayerUpper = Hex(0x8CF5FF);  // A
-        public static readonly Color PlayerO = Hex(0xC6FF4D);      // o
-        public static readonly Color PlayerOUpper = Hex(0xE9FFB0); // O
+        // You. One colour per letter family so tests read at a glance.
+        public static readonly Color Player = Hex(0xF2F2F2);       // a
+        public static readonly Color PlayerUpper = Hex(0xFFFFFF);  // A
+        public static readonly Color PlayerO = Hex(0xB8E0A8);      // o
+        public static readonly Color PlayerOUpper = Hex(0xD6F0CC); // O
+        public static readonly Color PlayerZ = Hex(0xE8D49A);      // z
+        public static readonly Color PlayerZUpper = Hex(0xF4E6BE); // Z
 
-        public static readonly Color Bolt = Hex(0xF7E04B);
-        public static readonly Color BoltBig = Hex(0xFFF2A0);
-        public static readonly Color EnemyShot = Hex(0xFF7A45);
+        // Level pieces.
+        public static readonly Color Cracked = Hex(0x9C8670);
+        public static readonly Color Crate = Hex(0xC08A4A);
+        public static readonly Color Bridge = Hex(0xA9ADB5);
+        public static readonly Color Spring = Hex(0x7CC77C);
+        public static readonly Color Updraft = Hex(0xA8D8F0);
+        public static readonly Color Water = Hex(0x4A7FC0);
+        public static readonly Color Plate = Hex(0xD9C25A);
+        public static readonly Color Door = Hex(0xC0605A);
+        public static readonly Color Exit = Hex(0x7CC77C);
+        public static readonly Color Station = Hex(0xB0B8C8);
 
-        public static readonly Color EnemyLow = Hex(0x7A5CF0);   // 1
-        public static readonly Color EnemyHigh = Hex(0xF037A5);  // 9
-        public static readonly Color EnemyZero = Hex(0xFF6A2B);  // 0
-        public static readonly Color Digit = EnemyHigh;
-        public static readonly Color Symbol = Hex(0xFF3355);
+        public static readonly Color EnemyLow = Hex(0xD07070);   // 1
+        public static readonly Color EnemyHigh = Hex(0xE04848);  // 9
+        public static readonly Color EnemyZero = Hex(0xE07A3A);  // 0
 
-        public static readonly Color PowerUp = Hex(0x5CF08A);
-        public static readonly Color Coin = Hex(0xFFD24A);
-        public static readonly Color Beam = Hex(0x7FE7FF);
-        public static readonly Color Locked = Hex(0x3A4785);
+        public static readonly Color Text = Hex(0xE6E6E6);
+        public static readonly Color Accent = Hex(0xE8C35A);     // titles, selection, highlights
+        public static readonly Color Danger = Hex(0xE05A5A);
 
-        public static readonly Color Flash = Hex(0xFFFFFF);
-        public static readonly Color Text = Hex(0xE8ECFF);
-        public static readonly Color Accent = Hex(0xFFC93C);     // CAPS LOCK, titles, banners
-        public static readonly Color Danger = Hex(0xFF4D6D);
-
-        /// <summary>Digit colour by value: cool violet for 1, hot magenta for 9, orange for 0 (the toughest).</summary>
+        /// <summary>Hazard digits: reds (0 slightly orange).</summary>
         public static Color ForDigit(int digit)
         {
             if (digit == 0) return EnemyZero;
             return Color.Lerp(EnemyLow, EnemyHigh, Mathf.InverseLerp(1, 9, digit));
         }
+
+        /// <summary>The player's colour for a letter glyph.</summary>
+        public static Color ForLetter(char glyph) => glyph switch
+        {
+            'a' => Player,
+            'A' => PlayerUpper,
+            'o' => PlayerO,
+            'O' => PlayerOUpper,
+            'z' => PlayerZ,
+            'Z' => PlayerZUpper,
+            _ => Text,
+        };
+
+        private static readonly Color[] Channels =
+        {
+            Hex(0xD9C25A), // 0: unwired (plates yellow, doors red as before)
+            Hex(0x5AB0E8), Hex(0xE88A5A), Hex(0x9AD95A), Hex(0xC07AE0), Hex(0x5AD9C0), Hex(0xE85A9A),
+        };
+
+        /// <summary>Colour of a plate/door wiring channel (1+); channel 0 is unwired.</summary>
+        public static Color ForChannel(int c) => c <= 0 ? Plate : Channels[1 + (c - 1) % (Channels.Length - 1)];
+
+        public static Color WithAlpha(Color c, float a) => new Color(c.r, c.g, c.b, a);
 
         public static Color Hex(int rgb, float alpha = 1f) =>
             new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);

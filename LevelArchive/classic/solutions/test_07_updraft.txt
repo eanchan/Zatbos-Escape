@@ -1,0 +1,13 @@
+hold left
+until x < 13.5
+hold none
+until y > 14     # ride the updraft
+hold right
+until x > 21     # drift over the shelf, past the crate
+until grounded
+hold none
+shift            # A
+hold left        # push the crate off into the shaft, onto the plate
+until y < 3      # follow it down (A ignores updrafts)
+until grounded
+hold left        # out through the door

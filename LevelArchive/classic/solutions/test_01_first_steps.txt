@@ -1,0 +1,14 @@
+hold right
+until x > 5.6
+jump             # over the bump, onto the block
+until grounded
+until x > 11.5   # drop off
+until grounded
+jump             # over the pit
+wait 0.2
+until grounded
+until x > 19.8
+jump             # the stairs
+wait 0.2
+until grounded
+jump

@@ -1,0 +1,9 @@
+# wind up in the crawlspace, wait under the crates for the 7 to walk overhead, fire the crate under it up
+# (squished on the roof; the crate drops back), then the spring pad pops you up into the hallway
+hold right
+until x > 7.0
+hold none
+wait 0.83         # the 7 is on the crate right above
+shift
+wait 1.4          # Z settles back into z; the crate falls back into place
+hold right        # to the spring pad at the end, up into the hallway, on to the exit

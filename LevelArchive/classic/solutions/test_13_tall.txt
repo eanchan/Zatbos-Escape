@@ -1,0 +1,14 @@
+hold right
+until form l
+until x > 17.4
+hold none
+wait 0.1
+shift            # L grows through the cracked ceiling
+wait 0.1
+shift            # back to l
+hold right
+until form a     # a jumps higher
+hold left
+until x < 17.2
+hold right
+jump             # up through the hole, drift onto the floor above

@@ -1,0 +1,18 @@
+hold right
+until y > 6.5    # the spring throws a onto the ledge
+until grounded
+hold none
+wait 0.1
+shift            # A
+hold right       # crate off the ledge, onto the plate
+until doors open
+until x > 24.6
+jump             # stairs
+wait 0.45
+jump
+wait 0.45
+jump
+until form O     # A + o station = O
+shift            # o for the long jump
+until x > 43.8
+jump

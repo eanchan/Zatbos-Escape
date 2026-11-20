@@ -1,0 +1,12 @@
+hold right
+until x > 9.5
+hold none
+wait 0.6
+shift            # sink
+until y < 1.2
+hold right
+until x > 19.5
+shift            # float up
+until x > 23.5
+until y > 5.4      # at the surface
+jump

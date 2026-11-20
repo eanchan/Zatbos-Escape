@@ -1,0 +1,8 @@
+shift            # become A
+hold right
+until x > 15.3
+hold none
+wait 0.2
+jump             # land hard on the cracks
+wait 1.5
+hold right

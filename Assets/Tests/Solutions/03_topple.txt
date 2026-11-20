@@ -1,0 +1,23 @@
+# walk under the first shift to the second; tip left and shoot the block at the edge;
+# come back, jump into the first shift, tip left off the edge through the cracks
+hold right
+until form A     # the second shift (the first floats overhead)
+hold none
+wait 0.3
+frames 33 left   # lean left, tip over
+wait 0.9
+shift            # shoot the block at the edge
+wait 0.4
+hold left
+until x < 7.8
+hold none
+wait 0.3
+jump 0.4
+until form A     # the first shift: A drops onto the ledge right by the edge
+hold none
+wait 0.6
+frames 33 left   # tip off the edge: down the pit, through the cracks
+wait 2.0
+shift            # back to a
+wait 0.3
+hold right

@@ -1,0 +1,10 @@
+# wind up, slide under the low ceiling, let go under the cracks, hop up through the hole
+hold right
+until x > 16.2
+hold none
+wait 0.3
+shift            # snap: Z bursts the cracks above
+wait 1.3         # and settles back into z
+jump 0.5
+wait 0.3
+hold right

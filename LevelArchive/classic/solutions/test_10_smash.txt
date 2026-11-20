@@ -1,0 +1,5 @@
+hold right
+until form o
+shift            # O: heavy roller
+until x > 19.6   # the cracked wall breaks on the way
+shift            # small again for the tunnel

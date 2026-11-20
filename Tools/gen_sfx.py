@@ -129,36 +129,24 @@ def music_loop():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    write("sfx_shoot", env(sweep(1400, 500, 0.09, "square"), decay_pow=2.5), 0.45)
-    write("sfx_hit", mix(env(lowpass(noise(0.07), 0.4), decay_pow=3), env(sweep(320, 180, 0.07), decay_pow=2) * 0.7), 0.6)
-    write("sfx_enemy_die", mix(env(lowpass(noise(0.35), 0.12), decay_pow=2), env(sweep(600, 80, 0.3, "tri"), decay_pow=1.5) * 0.8), 0.75)
-    write("sfx_player_hurt", env(sweep(260, 90, 0.25, "square"), decay_pow=1.3), 0.6)
-    write("sfx_form_up", env(sweep(440, 880, 0.12, "tri"), decay_pow=1.5), 0.45)
-    write("sfx_form_down", env(sweep(880, 440, 0.12, "tri"), decay_pow=1.5), 0.4)
+    # Names must match AudioLibrary.FileName(SfxId): sfx_<snake_case of the enum>.
+    write("sfx_jump", env(sweep(300, 620, 0.11, "square"), decay_pow=2.0), 0.35)
+    write("sfx_land", mix(env(lowpass(noise(0.06), 0.25), decay_pow=3), env(sweep(160, 90, 0.06), decay_pow=2) * 0.6), 0.4)
+    write("sfx_shift_up", env(sweep(330, 990, 0.16, "tri"), decay_pow=1.4), 0.5)
+    write("sfx_shift_down", env(sweep(990, 330, 0.14, "tri"), decay_pow=1.4), 0.45)
+    write("sfx_blocked", env(mix(sweep(120, 110, 0.16, "square") * 0.6, sweep(127, 117, 0.16, "square") * 0.6), decay_pow=1.2), 0.45)
+    write("sfx_break", mix(env(lowpass(noise(0.3), 0.3), decay_pow=2.2), env(sweep(400, 70, 0.25, "square"), decay_pow=2) * 0.5), 0.65)
+    write("sfx_spring", env(sweep(200, 1200, 0.22, "sine") * (1 + 0.5 * np.sin(2 * np.pi * 30 * t(0.22))), decay_pow=1.3), 0.5)
+    write("sfx_bounce", env(sweep(500, 260, 0.09, "tri"), decay_pow=1.6), 0.4)
+    write("sfx_die", mix(notes([392.0, 311.13, 233.08], 0.09, shape="square"), env(lowpass(noise(0.3), 0.2), decay_pow=2) * 0.5), 0.55)
+    write("sfx_respawn", notes([523.25, 783.99], 0.06, shape="tri"), 0.35)
+    write("sfx_exit", notes([523.25, 659.25, 783.99, 1046.5], 0.1), 0.55)
+    write("sfx_door", env(mix(sweep(90, 70, 0.35, "square") * 0.5, lowpass(noise(0.35), 0.1)), decay_pow=1.0), 0.5)
+    write("sfx_station", notes([659.25, 987.77, 1318.5], 0.05, shape="sine"), 0.5)
+    sp = lowpass(noise(0.25), 0.35); write("sfx_splash", sp * np.exp(-t(0.25) * 12), 0.4)
+    write("sfx_crate_land", mix(env(lowpass(noise(0.12), 0.15), decay_pow=2.5), env(sweep(110, 60, 0.12), decay_pow=2)), 0.55)
     write("sfx_ui_click", env(lowpass(noise(0.02), 0.5), decay_pow=1.5), 0.4)
-    write("sfx_win", notes([523.25, 659.25, 783.99, 1046.5], 0.12), 0.6)
-    write("sfx_lose", notes([392.0, 329.63, 261.63], 0.18, shape="tri"), 0.6)
-    # Symbols and pickups
-    crushed = sweep(180, 950, 0.32, "square"); crushed = np.repeat(crushed[::12], 12)[:len(crushed)]
-    write("sfx_symbol", env(crushed, attack=0.02, decay_pow=1.2), 0.55)
-    wn = lowpass(noise(0.24), 0.25); write("sfx_swing", wn * np.sin(np.linspace(0, np.pi, len(wn))) ** 2, 0.6)
-    write("sfx_zap", env(mix(sweep(110, 90, 0.16, "square") * 0.7, lowpass(noise(0.16), 0.6) * 0.5), decay_pow=1.5), 0.5)
-    write("sfx_coin", notes([987.77, 1318.5], 0.07, shape="tri"), 0.5)
-    write("sfx_steal", notes([1318.5, 659.25], 0.08, shape="square"), 0.5)
-    dn = lowpass(noise(0.18), 0.35); write("sfx_dash", mix(dn * np.sin(np.linspace(0, np.pi, len(dn))), env(sweep(700, 200, 0.18), decay_pow=2) * 0.6), 0.55)
-    write("sfx_summon", notes([220.0, 329.63, 440.0], 0.07, shape="tri"), 0.5)
-    write("sfx_burst", env(sweep(700, 280, 0.12, "square"), decay_pow=2.2), 0.4)
-    write("sfx_powerup", notes([523.25, 783.99, 1046.5, 1567.98], 0.06, shape="sine"), 0.6)
-
-    write("music_loop", music_loop(), 0.55)
-
-    # Ambient bed: brown noise room tone + slow low sine swell, loopable (crossfaded ends).
-    dur = 6.0
-    brown = np.cumsum(noise(dur)); brown -= np.convolve(brown, np.ones(4410) / 4410, mode="same")
-    swell = np.sin(2 * np.pi * 55 * t(dur)) * (0.5 + 0.5 * np.sin(2 * np.pi * t(dur) / dur))
-    bed = brown / np.max(np.abs(brown)) * 0.6 + swell * 0.25
-    xf = int(SR * 0.5); bed[:xf] = bed[:xf] * np.linspace(0, 1, xf) + bed[-xf:] * np.linspace(1, 0, xf); bed = bed[:-xf]
-    write("amb_bed", bed, 0.35)
+    # no music for now (removed Nov 2026); music_loop() is kept for later
     print("wrote", sorted(p.name for p in OUT.glob("*.wav")))
 
 if __name__ == "__main__":

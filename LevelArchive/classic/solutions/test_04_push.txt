@@ -1,0 +1,8 @@
+shift            # A pushes the crate to the ledge
+hold right
+until x > 18.2
+shift            # a can jump: crate, then ledge
+jump
+wait 0.2
+until grounded
+jump

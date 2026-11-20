@@ -1,0 +1,3 @@
+hold right
+until x > 16.7
+jump

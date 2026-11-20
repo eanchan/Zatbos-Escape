@@ -1,0 +1,12 @@
+# jump into the shift; A drops straight down through the cracks; the 9 at the exit charges: lean left, tip, fire
+hold right
+until x > 12.5
+jump 0.5
+until form A
+hold none
+wait 1.0         # land in the lower room; the 9 sees you and runs
+frames 33 left   # lean left until A tips over towards it
+wait 0.8
+shift            # fire left
+wait 0.5
+hold left
