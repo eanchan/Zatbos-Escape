@@ -1,9 +1,24 @@
-# wind up in the crawlspace, wait under the crates for the 7 to walk overhead, fire the crate under it up
-# (squished on the roof; the crate drops back), then the spring pad pops you up into the hallway
+# squish (designer's version): spring up through the shift (wound), drop from the bridge's right end, wait under
+# the crate hallway for the 7, fire its crate into the roof, spring back up and drop down the gap to the exit.
 hold right
-until x > 7.0
+until x > 12.7
+hold none        # the spring: straight up through the shift (wound up), back down onto the bridge
+wait 2.0
+hold right       # to the bridge's right end, clear of the spring below
+wait 0.4
 hold none
-wait 0.83         # the 7 is on the crate right above
-shift
-wait 1.4          # Z settles back into z; the crate falls back into place
-hold right        # to the spring pad at the end, up into the hallway, on to the exit
+down on          # drop back through the bridge
+wait 0.5
+down off
+hold right
+until x > 22.0   # under the crate hallway
+hold none
+wait 1.14        # the 7 walks overhead
+shift            # its crate fires into the roof: squished; the crate drops back
+wait 1.5
+hold left
+until x < 13.9   # back to the spring
+hold none
+wait 1.6         # up and back down onto the bridge
+jump 0.5
+hold right       # over the wall, down the gap onto the crates, along to the exit

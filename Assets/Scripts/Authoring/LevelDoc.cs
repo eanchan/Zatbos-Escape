@@ -316,7 +316,7 @@ namespace LetterPlatformer.Authoring
                 sb.Append("note ").Append(n.X.ToString(CultureInfo.InvariantCulture)).Append(' ')
                     .Append((Height - 1 - n.Y).ToString(CultureInfo.InvariantCulture));
                 if (n.AfterShifts > 0) sb.Append(" after ").Append(n.AfterShifts.ToString(CultureInfo.InvariantCulture));
-                sb.Append(": ").Append(n.Text).Append('\n');
+                sb.Append(": ").Append(n.Text.Trim()).Append('\n'); // the parser trims values, so keep files canonical
             }
             var channels = new SortedDictionary<int, List<Vector2Int>>();
             foreach (var kv in Wires)

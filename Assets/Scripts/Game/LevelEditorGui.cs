@@ -347,6 +347,8 @@ namespace LetterPlatformer.Game
             _panelScroll = GUILayout.BeginScrollView(_panelScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar);
 
             // ---- the tool you're holding, first
+            if (_floating != null) DrawPlacingSection();
+            else if (CurrentTool == Tool.Select) DrawSelectionSection();
             if (CurrentTool == Tool.Wire) DrawWireSection();
             if (CurrentTool == Tool.Note) DrawNoteSection();
 
@@ -419,6 +421,43 @@ namespace LetterPlatformer.Game
             }
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        private void DrawSelectionSection()
+        {
+            GUILayout.Label("SELECTION", _head);
+            if (_selection == null)
+            {
+                GUILayout.Label("drag over the level to select an area (Ctrl+A: everything)", _small);
+                GUILayout.Space(12);
+                return;
+            }
+            RectInt s = _selection.Value;
+            GUILayout.Label($"{s.width} x {s.height} tiles selected", _small);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent("move", "pick it up and put it somewhere else (or drag inside the selection)"), _btnOn)) MoveSelection();
+            if (GUILayout.Button(new GUIContent("copy", "carry a copy to place, as often as you like (Ctrl+C, Ctrl+V)"), _btn)) CopySelectionToPlace(cut: false);
+            if (GUILayout.Button(new GUIContent("cut", "take it out and carry it (Ctrl+X)"), _btn)) CopySelectionToPlace(cut: true);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent("flip ↔", "mirror left-right (H)"), _btn)) Flip(vertical: false);
+            if (GUILayout.Button(new GUIContent("flip ↕", "mirror top-bottom (Shift+H)"), _btn)) Flip(vertical: true);
+            if (GUILayout.Button(new GUIContent("delete", "clear it (Del)"), _btn)) DeleteSelected();
+            if (GUILayout.Button(new GUIContent("done", "deselect (Esc)"), _btn)) _selection = null;
+            GUILayout.EndHorizontal();
+            GUILayout.Space(12);
+        }
+
+        private void DrawPlacingSection()
+        {
+            GUILayout.Label(_floatIsMove ? "MOVING" : "PLACING", _head);
+            GUILayout.Label(_floatIsMove ? "click in the level to put it down" : "click in the level to place it; click again for more copies", _small);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(new GUIContent("flip ↔", "H"), _btn)) Flip(vertical: false);
+            if (GUILayout.Button(new GUIContent("flip ↕", "Shift+H"), _btn)) Flip(vertical: true);
+            if (GUILayout.Button(new GUIContent(_floatIsMove ? "cancel" : "stop", "Esc"), _btn)) CancelFloating();
+            GUILayout.EndHorizontal();
+            GUILayout.Space(12);
         }
 
         private void DrawWireSection()

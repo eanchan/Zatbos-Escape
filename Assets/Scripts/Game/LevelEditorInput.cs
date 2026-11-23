@@ -468,6 +468,30 @@ namespace LetterPlatformer.Game
         private List<string> _stampNames;
         public List<string> StampNames => _stampNames ??= LevelFiles.StampNames();
 
+        /// <summary>Pick the selection up to move it (the side panel's "move"): it follows the cursor; click to put it down.</summary>
+        public void MoveSelection()
+        {
+            if (_selection == null) { Say("select something first", true); return; }
+            RectInt r = _selection.Value;
+            _floating = Doc.Copy(r);
+            Doc.FillRect(r, '.');
+            Doc.RemoveNotesIn(r);
+            Bump();
+            _floatIsMove = true;
+            _floatGrab = new Vector2Int(r.width / 2, r.height / 2);
+            _selection = null;
+            Say("moving: click in the level to put it down (H flips, Esc puts it back)");
+        }
+
+        /// <summary>Copy the selection and carry the copy (the side panel's "copy"): click to place it, as often as you like.</summary>
+        public void CopySelectionToPlace(bool cut)
+        {
+            if (_selection == null) { Say("select something first", true); return; }
+            CopySelection(cut);
+            Float(_clip);
+            Say((cut ? "cut" : "copied") + ": click in the level to place it (again and again); H flips; Esc stops");
+        }
+
         private void Lift()
         {
             RectInt r = _selection.Value;
