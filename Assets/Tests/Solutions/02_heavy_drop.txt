@@ -9,4 +9,4 @@ frames 33 left   # lean left until A tips over towards it
 wait 0.8
 shift            # fire left
 wait 0.5
-hold left
+hold right       # the exit is on the right

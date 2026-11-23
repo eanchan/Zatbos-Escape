@@ -1,23 +1,76 @@
-# walk under the first shift to the second; tip left and shoot the block at the edge;
-# come back, jump into the first shift, tip left off the edge through the cracks
+# topple (designer's version): over the stepping stones to the far shift, tip left and shoot the cracked
+# pair by the start; back over the stones, into the shift above the start, tip off the edge through the
+# cracks, and shoot the crate onto the plate.
 hold right
-until form A     # the second shift (the first floats overhead)
+until x > 15.2
+jump 0.5
+until x > 17.6
 hold none
-wait 0.3
-frames 33 left   # lean left, tip over
-wait 0.9
-shift            # shoot the block at the edge
-wait 0.4
-hold left
-until x < 6.8
+wait 0.2
+until grounded
+jump 0.5
+hold right
+until x > 20.6
 hold none
-wait 0.3
+wait 0.2
+until grounded
+jump 0.5
+hold right
+until x > 23.6
+hold none
+wait 0.2
+until grounded
 jump 0.4
-until form A     # the first shift: A drops onto the ledge right by the edge
+hold right
+until x > 26.4
+hold none
+wait 0.2
+until grounded
+hold right
+until form A     # the far shift
+hold none
+wait 0.4
+frames 33 left   # lean left, tip over
+hold none
+wait 1.0
+shift            # fire left across the trench: the cracked pair by the start breaks
+wait 0.6
+hold left        # back over the stepping stones
+until x < 27.4
+jump 0.5
+until x < 25.1
+hold none
+wait 0.2
+until grounded
+jump 0.5
+hold left
+until x < 22.1
+hold none
+wait 0.2
+until grounded
+jump 0.5
+hold left
+until x < 19.1
+hold none
+wait 0.2
+until grounded
+jump 0.4
+hold left
+until x < 15.9
+hold none
+wait 0.2
+until grounded
+hold left
+until x < 13.7
+hold none
+wait 0.3
+jump 0.4         # into the shift above the start
+until form A
 hold none
 wait 0.6
 frames 33 left   # tip off the edge: down the pit, through the cracks
-wait 2.0
-shift            # back to a
-wait 0.3
+hold none
+wait 2.2
+shift            # fire left: the crate slides onto the plate, the door opens
+wait 1.0
 hold right
