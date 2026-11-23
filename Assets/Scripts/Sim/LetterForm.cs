@@ -73,7 +73,7 @@ namespace LetterPlatformer.Sim
             // which deflates back into z.
             Add(new LetterForm { Glyph = 'z', Width = 0.7f, Height = 0.6f, MoveSpeed = 6.5f, JumpHeight = 3.0f, SpringGrow = true });
             Add(new LetterForm { Glyph = 'Z', Width = 1.2f, Height = 2.2f, MoveSpeed = 4.5f, JumpHeight = 1.6f });
-            ZWound = new LetterForm { Glyph = 'z', Width = 0.6f, Height = 0.3f, MoveSpeed = 5.5f, JumpHeight = 2.4f, Wound = true };
+            ZWound = new LetterForm { Glyph = 'z', Width = 0.7f, Height = 0.3f, MoveSpeed = 5.5f, JumpHeight = 2.4f, Wound = true };
         }
 
         /// <summary>z wound up by a shift (not in the table: it's a state of z, not a letter of its own).</summary>

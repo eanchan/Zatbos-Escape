@@ -1288,6 +1288,15 @@ namespace LetterPlatformer.Game
 
         private bool _reportedDirty;
 
+        public bool HasTrail => _trail.Count > 1;
+
+        /// <summary>Remove the line showing the path of the last test run.</summary>
+        public void ClearTrail()
+        {
+            _trail.Clear();
+            _dv.HideLine("trail");
+        }
+
         private void DrawPlayOverlays()
         {
             if (ShowTrail && _trail.Count > 1) _dv.Line("trail", _trail, Palette.WithAlpha(Palette.ForLetter(TestWorldGlyph), 0.35f), 0.06f, false, 39);

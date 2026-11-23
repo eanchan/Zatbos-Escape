@@ -41,6 +41,8 @@ ships in every build, so the team can make levels in the web build and send them
   the bottom: no other letter fits). **Shift** lets it
   go: tall **Z** fires crates above it upwards, breaks `+`, and squishes numbers (or a number riding a crate it fires)
   against a roof within 2 tiles. Z settles slowly back into z.
+- Water and updrafts hold crates and small letters steady; small letters can stand on a floating crate, a big one
+  sinks it. A crate in (or on the base of) an updraft blocks the air above it.
 - Numbers: `1`-`6` stay put, `7` patrols, `8` goes up and down, `0` rolls, `9` **charges**: it waits until it sees you
   on its level, then runs at you.
 - **Plates and doors** are wired (wire tool): a door opens while every plate on its wire is pressed. Unwired ones work

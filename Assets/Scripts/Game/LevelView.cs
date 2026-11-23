@@ -70,6 +70,7 @@ namespace LetterPlatformer.Game
         private readonly List<Transform> _hazards = new List<Transform>();
         private readonly List<(Vector2Int cell, Transform t)> _plates = new List<(Vector2Int, Transform)>();
         private readonly List<TextMeshPro> _exits = new List<TextMeshPro>();
+        private readonly List<(Vector2Int cell, TextMeshPro caret)> _carets = new List<(Vector2Int, TextMeshPro)>();
         private readonly List<SpriteRenderer> _shots = new List<SpriteRenderer>();
         private readonly List<(TextMeshPro text, int after)> _notes = new List<(TextMeshPro, int)>();
         private int _playerShownTilt;
@@ -108,6 +109,7 @@ namespace LetterPlatformer.Game
             _hazards.Clear();
             _plates.Clear();
             _exits.Clear();
+            _carets.Clear();
             _shots.Clear();
 
             World = world;
@@ -506,6 +508,16 @@ namespace LetterPlatformer.Game
             }
             foreach (var (text, after) in _notes)
                 if (text != null) text.gameObject.SetActive(World.Shifts >= after);
+            // Updrafts: carets drift up through the column (still where a crate blocks the air).
+            float drift = Mathf.Repeat(Time.unscaledTime * 1.2f, 1f);
+            foreach (var (cell, caret) in _carets)
+            {
+                if (caret == null) continue;
+                bool on = World.UpdraftActive(cell.x, cell.y);
+                float k = on ? drift : 0.5f;
+                caret.transform.localPosition = new Vector3(cell.x + 0.5f, cell.y + k, 0f);
+                caret.alpha = on ? 0.55f * Mathf.Sin(k * Mathf.PI) : 0.12f;
+            }
             float pulse = 1f + 0.08f * Mathf.Sin(Time.unscaledTime * 4f);
             foreach (TextMeshPro e in _exits) e.transform.localScale = new Vector3(pulse, pulse, 1f);
 
@@ -550,6 +562,7 @@ namespace LetterPlatformer.Game
             {
                 _plates.RemoveAll(pt => pt.cell.x == x && pt.cell.y == y);
                 _exits.RemoveAll(e => e == null || e.transform.parent == _cells[i].transform);
+                _carets.RemoveAll(c => c.caret == null || c.caret.transform.parent == _cells[i].transform);
                 Destroy(_cells[i]);
                 _cells[i] = null;
             }
@@ -562,6 +575,7 @@ namespace LetterPlatformer.Game
             _cells[i] = b.Root;
             if (b.Plate != null) _plates.Add((new Vector2Int(x, y), b.Plate));
             if (b.Exit != null) _exits.Add(b.Exit);
+            if (b.Caret != null) _carets.Add((new Vector2Int(x, y), b.Caret));
         }
     }
 }

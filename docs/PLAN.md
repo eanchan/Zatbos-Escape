@@ -26,6 +26,10 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
   `=` (a 0.4-tall gap; a is 0.7, z 0.6). **Shift** lets it go: tall Z fires crates above it up (~5 tiles), breaks `+`, and squishes numbers against a roof
   within 2 tiles, including a number riding a crate it fires (the crate then falls back in place). Z settles slowly
   back to z (1.1 s).
+- **Water and updrafts hold things steady** (no bobbing): crates and small letters float with their centre just under
+  the water's surface, or hover on top of an updraft column, and you can stand on a floating crate. A big letter on a
+  floating crate sinks it. A crate in an updraft column (or sitting on its base) blocks the air above it; the carets
+  drift up only where the air flows.
 - **Numbers**: `1`-`6` static, `7` patrols, `8` up/down, `0` rolls, `9` charges (waits until it sees you on its level,
   then runs at you).
 - **Plates and doors are wired**: `wire N: x y, ...` in the level header; a door opens while every plate on its wire is
@@ -92,7 +96,6 @@ replay each one and require a finish with no deaths.
 ## Next
 
 Notes from the designer (Nov 20, to do):
-- Wound-up z should only shrink vertically (keep z's width, just squat down).
 - 04 wind up: make the player go left and jump up onto a platform first to get the shift.
 - 05 squish: the number should patrol in the way of the jump-up point, so you have to go past it, squish the number
   first, then come back and jump up.

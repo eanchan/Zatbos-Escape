@@ -243,14 +243,12 @@ namespace LetterPlatformer.Sim
             if (p.VY <= 0f) p.CanCut = false;
 
             // Vertical forces.
-            p.VY -= f.Gravity * (heavyWater ? 0.35f : 1f) * Dt;
-            if (p.InUpdraft && !f.Heavy && p.VY < 8f) p.VY = Mathf.Min(8f, p.VY + 95f * Dt);
-            if (lightWater)
-            {
-                if (p.VY < 3.5f) p.VY = Mathf.Min(3.5f, p.VY + 75f * Dt);
-                p.VY *= 1f - 3f * Dt;
-            }
-            float maxFall = heavyWater ? 4f : f.MaxFall;
+            // Light letters float steadily in water and hover on top of updrafts (they fly out if they jump).
+            float? rest = f.Heavy ? null : FloatTarget(p.X, p.Y, p.BoxHeight, null);
+            bool floating = rest != null && p.Y <= rest.Value + 0.05f && !(p.VY > 2f && p.Y > rest.Value - 0.2f && p.CanCut);
+            if (floating) p.VY = FloatVelocity(p.VY, rest.Value - p.Y);
+            else p.VY -= f.Gravity * (heavyWater ? 0.35f : 1f) * Dt;
+            float maxFall = heavyWater ? 4f : floating ? FloatMaxSpeed * 2f : f.MaxFall;
             if (wall != 0 && Mathf.Sign(move) == wall && p.VY < -3f) p.VY = -3f;
             p.VY = Mathf.Max(p.VY, -maxFall);
 
@@ -332,6 +330,8 @@ namespace LetterPlatformer.Sim
                 }
             }
             else p.Y += movedY;
+            // Resting on water or an updraft counts as standing (you can jump off it).
+            if (floating && Mathf.Abs(p.Y - rest.Value) < 0.02f) p.Grounded = true;
 
             ApplyPlayerTriggers();
         }
@@ -606,13 +606,12 @@ namespace LetterPlatformer.Sim
                     float slid = PushCrateX(c, step, 0);
                     c.SlideLeft = Mathf.Abs(slid) < Mathf.Abs(step) - 1e-5f ? 0f : c.SlideLeft - Mathf.Abs(step);
                 }
-                Vector2 center = c.Box.Center;
-                bool inWater = Tile(Mathf.FloorToInt(center.x), Mathf.FloorToInt(center.y)) == TileType.Water;
-                if (inWater)
-                {
-                    c.VY = Mathf.MoveTowards(c.VY, 2f, 30f * Dt);
-                }
-                else c.VY = Mathf.Max(c.VY - 40f * Dt, -20f);
+                // Water and updrafts hold a crate steady (a heavy letter on it sinks it); otherwise it falls.
+                float? rest = c.VY > SpringLaunch * 0.5f ? null : FloatTarget(c.X + 0.5f, c.Y, 1f, c);
+                bool weighed = HeavyStandingOn(c);
+                if (rest != null && !weighed && c.Y <= rest.Value + 0.05f) c.VY = FloatVelocity(c.VY, rest.Value - c.Y);
+                else c.VY = Mathf.Max(c.VY - 40f * Dt, rest != null && weighed ? -3f : -20f);
+                bool riding = StandingOn(c);
                 var ctx = new MoveCtx { Self = c, PlayerSolid = true };
                 float dy = c.VY * Dt;
                 float moved = SweepY(c.Box, dy, ctx);
@@ -622,6 +621,12 @@ namespace LetterPlatformer.Sim
                     c.VY = 0f;
                 }
                 c.Y += moved;
+                if (riding && moved > 0f)
+                {
+                    // Carry whoever stands on it (so a rising crate never swallows you).
+                    var pctx = new MoveCtx { IsPlayer = true };
+                    Player.Y += SweepY(Player.Box, moved, pctx);
+                }
                 if (c.Y < -KillPlaneMargin) c.Active = false;
             }
         }

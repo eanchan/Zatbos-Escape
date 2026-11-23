@@ -358,6 +358,12 @@ namespace LetterPlatformer.Game
             GUILayout.Label("T tests from the cell under the cursor as that letter.", _small);
             ShowReach = GUILayout.Toggle(ShowReach, new GUIContent(" show jumps from the cursor  (J)",
                 "draws where the test letter's jump lands from the cell under the mouse: standing, and running left / right (red: it would die)"));
+            GUILayout.BeginHorizontal();
+            ShowTrail = GUILayout.Toggle(ShowTrail, new GUIContent(" show the path you took", "the line showing where you went in the last test"));
+            GUI.enabled = HasTrail;
+            if (GUILayout.Button(new GUIContent("clear", "remove the path line"), _btn, GUILayout.Width(56))) ClearTrail();
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
             bool god = GUILayout.Toggle(God, new GUIContent(" can't die while testing  (G)", "numbers and spikes don't hurt; such runs can't be saved as the solution"));
             if (god != God) SetGod(god);
 

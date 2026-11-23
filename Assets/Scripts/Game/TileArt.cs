@@ -16,6 +16,7 @@ namespace LetterPlatformer.Game
             public GameObject Root;
             public Transform Plate;   // animated by LevelView (pressed / up)
             public TextMeshPro Exit;  // pulses
+            public TextMeshPro Caret; // updraft: drifts upwards
         }
 
         public static Built Build(Transform parent, TileType t, char glyph, int x, int y, bool waterSurface, bool doorsOpen,
@@ -50,7 +51,7 @@ namespace LetterPlatformer.Game
                     break;
                 case TileType.Updraft:
                     Glyphs.Quad(tr, "Air", center, Vector2.one, Palette.WithAlpha(Palette.Updraft, 0.08f), mat, -1);
-                    Glyphs.Text(tr, "Glyph", "^", center, 0.8f, Palette.WithAlpha(Palette.Updraft, 0.35f), font, 0);
+                    built.Caret = Glyphs.Text(tr, "Glyph", "^", center, 0.8f, Palette.WithAlpha(Palette.Updraft, 0.35f), font, 0);
                     break;
                 case TileType.Water:
                     Glyphs.Quad(tr, "Water", center, Vector2.one, Palette.WithAlpha(Palette.Water, 0.3f), mat, 9);
