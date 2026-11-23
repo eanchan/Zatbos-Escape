@@ -1028,6 +1028,17 @@ namespace LetterPlatformer.Game
             if (!FreeCamInPlay) _rig.Activate(w.Screen, cut: true);
         }
 
+        /// <summary>End the test: back to editing with no paused run (the next test starts from the start), path cleared.</summary>
+        public void StopTest()
+        {
+            if (Current == Mode.Play) EnterEdit(frameScreen: null);
+            _suspended = null;
+            _completed = null;
+            ClearTrail();
+            _dv.SetPlayerGhost(null, default);
+            Say("test stopped: the next test starts from the start");
+        }
+
         /// <summary>Back to editing; the run stays paused (Tab resumes it).</summary>
         public void Suspend()
         {

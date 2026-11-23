@@ -1,0 +1,94 @@
+# a to z (designer's level): a hops the floor shifts, springs up, grabs the pillar shift as A,
+# topples onto the blocks and knocks the crate under the plate; z at the station winds up on each
+# floor shift and fires the crate up one double bridge at a time onto the plate.
+# a: drop off the ledge between the floor shifts, hop the next two
+hold right
+until x > 5.4
+hold none
+wait 1.2
+jump 0.4
+hold right
+until x > 8.9
+hold none
+wait 0.2
+until grounded
+jump 0.4
+hold right
+until x > 11.9
+hold none
+wait 3           # both springs: up to the middle bridges
+hold right
+until x > 17.3
+jump 0.5
+until x > 21.4
+hold none
+until form A     # the pillar shift
+wait 1
+frames 33 left   # lean left until A tips off the pillar
+hold none
+wait 2.0         # falls onto the blocks below
+shift            # fire left: the crate slides 2 tiles, under the plate's column
+wait 0.6
+hold right
+until x > 23.2   # the z station
+hold none
+wait 0.3
+hold left
+until x < 22.6
+jump 0.4         # back over the blocks
+until x < 11.9   # the shift at 11: wound up
+hold right
+until x > 15.3
+hold none
+wait 0.3
+shift            # the crate flies up onto the lower double bridge
+wait 1.4
+hold left
+until x < 8.9    # the shift at 8: wound up
+hold right
+until x > 13.1
+hold none
+wait 0.2
+jump 0.4         # onto the first spring
+wait 0.35
+hold right       # drift right so the second spring doesn't catch you
+until x > 13.95
+hold none
+wait 1.2
+frames 3 down    # tap down: drop into the slot under the crate
+down off
+hold none
+wait 0.5
+hold right
+until x > 15.3
+hold none
+wait 0.3
+shift            # the crate flies up onto the upper double bridge
+wait 1.4
+down on          # drop through the bridges to the floor
+wait 1.0
+down off
+hold left
+until x < 5.9    # the shift at 5: wound up
+hold right
+until x > 13.1
+hold none
+wait 0.2
+jump 0.4         # first spring, then straight down onto the second: up to the upper bridges
+wait 2.2
+frames 3 down    # tap down into the slot under the crate
+down off
+hold none
+wait 0.5
+hold right
+until x > 15.3
+hold none
+wait 0.3
+shift            # the crate hits the ceiling and drops onto the plate: the door opens
+wait 1.6
+down on
+wait 1.2
+down off
+hold right
+until x > 19.2
+jump 0.5         # over the blocks, through the door, to the exit

@@ -261,6 +261,9 @@ namespace LetterPlatformer.Game
                 if (_suspended != null) Resume();
                 else PlayFromStart();
             }
+            if (_suspended != null &&
+                GUILayout.Button(new GUIContent("■ stop", "end the paused test: clear its path; the next test starts from the start"),
+                    _btn, GUILayout.Width(64), GUILayout.Height(32))) StopTest();
             GUILayout.Space(8);
             if (GUILayout.Button(new GUIContent("?", "how it works (F1)"), _showHelp ? _btnOn : _btn, GUILayout.Width(32), GUILayout.Height(32))) _showHelp = !_showHelp;
             if (GUILayout.Button(new GUIContent("exit", "back to the title screen"), _btn, GUILayout.Width(48), GUILayout.Height(32)))
@@ -377,23 +380,23 @@ namespace LetterPlatformer.Game
                     SetStartLetter(f);
             GUILayout.EndHorizontal();
             GUILayout.Label($"size: {Doc.ScreensX} × {Doc.ScreensY} screens. A level is made of screens; the camera slides between them.", _small);
+            GUILayout.Label("add a screen:", _dim);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("add a screen", _dim, GUILayout.Width(80));
-            if (GUILayout.Button(new GUIContent("←", "add a screen on the left"), _btn)) Resize(1, 0, 0, 0);
-            if (GUILayout.Button(new GUIContent("→", "add a screen on the right"), _btn)) Resize(0, 1, 0, 0);
-            if (GUILayout.Button(new GUIContent("↑", "add a screen on top"), _btn)) Resize(0, 0, 0, 1);
-            if (GUILayout.Button(new GUIContent("↓", "add a screen below"), _btn)) Resize(0, 0, 1, 0);
+            if (GUILayout.Button(new GUIContent("+ left", "add a screen on the left"), _btn)) Resize(1, 0, 0, 0);
+            if (GUILayout.Button(new GUIContent("+ right", "add a screen on the right"), _btn)) Resize(0, 1, 0, 0);
+            if (GUILayout.Button(new GUIContent("+ top", "add a screen on top"), _btn)) Resize(0, 0, 0, 1);
+            if (GUILayout.Button(new GUIContent("+ bottom", "add a screen below"), _btn)) Resize(0, 0, 1, 0);
             GUILayout.EndHorizontal();
             if (Doc.ScreensX > 1 || Doc.ScreensY > 1)
             {
+                GUILayout.Label("remove a screen:", _dim);
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("remove", _dim, GUILayout.Width(80));
                 GUI.enabled = Doc.ScreensX > 1;
-                if (GUILayout.Button(new GUIContent("←", "remove the leftmost screens"), _btn)) Resize(-1, 0, 0, 0);
-                if (GUILayout.Button(new GUIContent("→", "remove the rightmost screens"), _btn)) Resize(0, -1, 0, 0);
+                if (GUILayout.Button(new GUIContent("− left", "remove the leftmost screens"), _btn)) Resize(-1, 0, 0, 0);
+                if (GUILayout.Button(new GUIContent("− right", "remove the rightmost screens"), _btn)) Resize(0, -1, 0, 0);
                 GUI.enabled = Doc.ScreensY > 1;
-                if (GUILayout.Button(new GUIContent("↑", "remove the top screens"), _btn)) Resize(0, 0, 0, -1);
-                if (GUILayout.Button(new GUIContent("↓", "remove the bottom screens"), _btn)) Resize(0, 0, -1, 0);
+                if (GUILayout.Button(new GUIContent("− top", "remove the top screens"), _btn)) Resize(0, 0, 0, -1);
+                if (GUILayout.Button(new GUIContent("− bottom", "remove the bottom screens"), _btn)) Resize(0, 0, -1, 0);
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
@@ -587,6 +590,9 @@ namespace LetterPlatformer.Game
             if (world == null) return;
             var r = new Rect(10, 10, 430, 104);
             Panel(r);
+            if (GUI.Button(new Rect(r.xMax + 8, r.y, 110, 34), new GUIContent("■  STOP TEST", "back to editing, path cleared; the next test starts from the start"), _testBtn))
+                StopTest();
+            if (Event.current.type == EventType.Layout) _uiRects.Add(new Rect(r.xMax + 8, r.y, 110, 34));
             GUILayout.BeginArea(new Rect(r.x + 10, r.y + 6, r.width - 20, r.height - 8));
             string flags = $"speed {Speed:0.##}x" + (God ? "  ·  GOD" : "") + (_view.Frozen ? "  ·  FROZEN (. steps)" : "") +
                            (FreeCamInPlay ? "  ·  free cam" : "");
