@@ -26,7 +26,8 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
   `=` (a 0.4-tall gap; a is 0.7, z 0.6). **Shift** lets it go: tall Z fires crates above it up (~5 tiles), breaks `+`, and squishes numbers against a roof
   within 2 tiles, including a number riding a crate it fires (the crate then falls back in place). Z settles slowly
   back to z (1.1 s).
-- **Water and updrafts hold things steady** (no bobbing): crates and small letters float with their centre just under
+- **Water and updrafts hold things steady** (no bobbing). In water a small letter only swim-jumps (about 1.9 tiles);
+  off a floating crate or an updraft it's a full jump. crates and small letters float with their centre just under
   the water's surface, or hover on top of an updraft column, and you can stand on a floating crate. A big letter on a
   floating crate sinks it. A crate in an updraft column (or sitting on its base) blocks the air above it; the carets
   drift up only where the air flows.
@@ -42,11 +43,15 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | # | Level | Teaches |
 |---|---|---|
 | 01 | point and shoot | grow on the ground, shoot up through a crack, jump through; (note appears) lean, tip, shoot a wall |
-| 02 | heavy drop | jump into a shift: A drops through cracks; a `9` at the exit charges; tip towards it, fire |
-| 03 | topple | walk under the first shift, use the second to shoot the edge block, come back for the first, topple off |
-| 04 | wind up | a wound z slides under a low ceiling `=`, snaps up through cracks, settles, hops up |
-| 05 | squish | a `7` patrols a hallway floored with crates; fire the crate under it into the roof; spring pad up |
+| 02 | heavy drop | (designer) jump into a shift: A drops through cracks; a `9` charges from the left; tip, fire, exit right |
+| 03 | topple | (designer) stones over spikes to the far shift, shoot the cracks by the start, come back, topple through, knock the crate onto the plate |
+| 04 | wind up | (designer) wind up, slide under `=`, fire the crates up; wind up again, burst the cracks from below |
+| 05 | squish | (designer) spring up through the shift, drop from the bridge's end, fire the crate under the 7 into the roof |
 | 06 | launch | a crate on a shelf is fired up through a one-way bridge onto a plate; the door opens |
+| 08 | a to z | (designer) springs, the pillar shift as A to knock the crate under the plate, then z fires it up three levels |
+| 09 | raft | knock a crate into the water: from the water you only swim-jump, from the floating crate you reach the ledge |
+| 10 | sink | A lands on a floating crate and sinks with it; at the bottom it fires through a window onto a plate |
+| 11 | two ways | a or z at the top: the obvious a route only breaks one of two cracked walls; z goes away and crawls back |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
 

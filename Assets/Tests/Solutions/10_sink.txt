@@ -1,0 +1,20 @@
+# sink: stand on the floating crate, jump into the shift; A lands on the crate and both sink; topple off at the
+# bottom and fire through the window: the corridor crate slides onto the plate; swim out to the open door.
+hold right
+until x > 6.9
+jump 0.5            # onto the floating crate
+until x > 10.8
+hold none
+wait 0.6
+jump 0.5            # up into the shift: A drops back onto the crate, and both sink
+until form A
+wait 2.5
+frames 33 right     # at the bottom: lean right, topple off the crate onto the floor
+hold none
+wait 1.4
+shift               # fire through the window: the crate in the corridor slides onto the plate
+wait 1.2            # a floats back up
+hold left
+wait 0.5
+jump 0.5            # swim-jump out of the water
+until x < 2.5       # through the open door to the exit

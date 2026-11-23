@@ -244,7 +244,8 @@ namespace LetterPlatformer.Sim
 
             // Vertical forces.
             // Light letters float steadily in water and hover on top of updrafts (they fly out if they jump).
-            float? rest = f.Heavy ? null : FloatTarget(p.X, p.Y, p.BoxHeight, null);
+            bool restInWater = false;
+            float? rest = f.Heavy ? null : FloatTarget(p.X, p.Y, p.BoxHeight, null, out restInWater);
             bool floating = rest != null && p.Y <= rest.Value + 0.05f && !(p.VY > 2f && p.Y > rest.Value - 0.2f && p.CanCut);
             if (floating) p.VY = FloatVelocity(p.VY, rest.Value - p.Y);
             else p.VY -= f.Gravity * (heavyWater ? 0.35f : 1f) * Dt;
@@ -330,8 +331,8 @@ namespace LetterPlatformer.Sim
                 }
             }
             else p.Y += movedY;
-            // Resting on water or an updraft counts as standing (you can jump off it).
-            if (floating && Mathf.Abs(p.Y - rest.Value) < 0.02f) p.Grounded = true;
+            // Resting on an updraft counts as standing (a full jump off it). In water you only get a swim-jump.
+            if (floating && !restInWater && Mathf.Abs(p.Y - rest.Value) < 0.02f) p.Grounded = true;
 
             ApplyPlayerTriggers();
         }

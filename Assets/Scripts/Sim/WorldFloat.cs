@@ -18,8 +18,12 @@ namespace LetterPlatformer.Sim
         /// Where a floating body (bottom-centre x, bottom y, height h) wants its bottom to rest, or null if it isn't in
         /// water or an updraft. <paramref name="self"/> is the crate asking (it doesn't block its own updraft).
         /// </summary>
-        private float? FloatTarget(float x, float bottom, float h, Crate self)
+        private float? FloatTarget(float x, float bottom, float h, Crate self) => FloatTarget(x, bottom, h, self, out _);
+
+        /// <param name="water">true if it's water holding the body up (else an updraft).</param>
+        private float? FloatTarget(float x, float bottom, float h, Crate self, out bool water)
         {
+            water = false;
             int cx = Mathf.FloorToInt(x);
             float cy = bottom + h * 0.5f;
             int wy = Mathf.FloorToInt(cy - 0.15f);
@@ -28,6 +32,7 @@ namespace LetterPlatformer.Sim
             {
                 int y = Tile(cx, wc) == TileType.Water ? wc : wy;
                 while (Tile(cx, y + 1) == TileType.Water) y++;
+                water = true;
                 return y + 1 - h * 0.5f - 0.1f; // centre just under the surface
             }
             int y0 = Mathf.FloorToInt(bottom - 0.05f), y1 = Mathf.FloorToInt(bottom + h - Eps);

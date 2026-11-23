@@ -26,6 +26,9 @@ namespace LetterPlatformer.Tests
             "##########",
             "#........#",
             "#........#",
+            "#........#",
+            "#........#",
+            "#........#",
             "#*...&...#",
             "#~~~~~~~~#",
             "#~~~~~~~~#",
@@ -51,6 +54,27 @@ namespace LetterPlatformer.Tests
             Seconds(w, 3f);
             Assert.That(w.Player.Y, Is.EqualTo(w.Crates[0].Y + 1f).Within(0.02f), "still on top");
             Assert.That(w.Player.Grounded);
+        }
+
+        [Test]
+        public void FromTheWaterYouOnlySwimJumpButAFloatingCrateGivesAFullJump()
+        {
+            float Peak(World w)
+            {
+                float y0 = w.Player.Y, peak = y0;
+                w.Step(new PlayerInput { JumpPressed = true, JumpHeld = true });
+                for (int i = 0; i < 60; i++) { w.Step(new PlayerInput { JumpHeld = true }); peak = Mathf.Max(peak, w.Player.Y); }
+                return peak - y0;
+            }
+            World swim = Make("a", Pool);
+            swim.PlacePlayer(2.5f, 2f, LetterForms.Get('a'), checkpoint: false);
+            Seconds(swim, 2f);
+            World raft = Make("a", Pool);
+            Seconds(raft, 3f);
+            raft.PlacePlayer(raft.Crates[0].X + 0.5f, raft.Crates[0].Y + 1f, LetterForms.Get('a'), checkpoint: false);
+            Seconds(raft, 1f);
+            Assert.That(Peak(swim), Is.LessThan(2.2f), "a swim-jump");
+            Assert.That(Peak(raft), Is.GreaterThan(3.2f), "a full jump off the crate");
         }
 
         [Test]

@@ -1,0 +1,24 @@
+# raft: tip at the water's edge and shoot the crate off its pillar into the water; hop pillar -> floating crate
+# (a full jump off it, not a swim-jump) -> the ledge.
+hold right
+until form A        # the shift on the shore
+hold none
+wait 0.3
+frames 33 right     # lean right: tip over at the water's edge
+hold none
+wait 0.9
+shift               # fire: the crate is knocked off its pillar into the water
+wait 1.5
+hold right
+until x > 11.0      # into the water
+jump 0.4            # paddle up onto the pillar
+until x > 12.5
+hold none
+wait 0.4
+jump 0.4            # onto the floating crate
+hold right
+until x > 14.1
+hold none
+wait 0.6
+jump 0.5            # a proper jump off the crate, up to the ledge
+hold right

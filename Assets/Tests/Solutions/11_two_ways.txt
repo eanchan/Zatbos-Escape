@@ -1,0 +1,6 @@
+# two ways: the obvious way (a, shoot the cracked wall) only breaks one of its two layers. Take the z swap the
+# other way, wind up on the far shift and crawl all the way back under the low tunnel to the exit.
+hold right          # the z swap, then off the pillar to the right
+until x > 24.7      # the shift down there: wound up
+hold left
+until x < 2.6       # all the way back through the low tunnel to the exit
