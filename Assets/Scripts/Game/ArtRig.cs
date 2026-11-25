@@ -10,14 +10,18 @@ namespace LetterPlatformer.Game
     {
         /// <summary>Seconds per boil frame (two frames, back and forth).</summary>
         public const float BoilSeconds = 0.16f;
-        /// <summary>How far pupils move to look sideways, in art pixels.</summary>
-        private const float LookPixels = 3f;
+        /// <summary>How far pupils move to look up or down, in art pixels.</summary>
+        private const float LookUpPixels = 1.5f;
+        /// <summary>How fast the pupils slide across, in art pixels per second.</summary>
+        private const float LookSpeed = 60f;
 
         private CharacterArt.Set _set;
         private SpriteRenderer[] _layers;
         private int _frame = -1;
         private Transform _pupils;
-        private Vector2 _look, _lookShown;
+        private int _facing = 1;
+        private float _lookUp;
+        private Vector2 _pupilsAt;
 
         public void Init(CharacterArt.Set set, Material mat, int order)
         {
@@ -50,8 +54,13 @@ namespace LetterPlatformer.Game
             transform.localPosition = bottom - new Vector2(b.center.x * sx, b.yMin * sy);
         }
 
-        /// <summary>Which way to look, -1..1 on each axis (only art with pupils does).</summary>
-        public void Look(Vector2 dir) => _look = Vector2.ClampMagnitude(dir, 1f);
+        /// <summary>Face left (-1) or right (1, as drawn), glancing up or down by <paramref name="up"/> (-1..1). Only art
+        /// with pupils does anything.</summary>
+        public void Look(int facing, float up)
+        {
+            if (facing != 0) _facing = facing;
+            _lookUp = Mathf.Clamp(up, -1f, 1f);
+        }
 
         public void SetColor(Color c)
         {
@@ -69,10 +78,11 @@ namespace LetterPlatformer.Game
         {
             SetFrame((int)(Time.unscaledTime / BoilSeconds) & 1);
             if (_pupils == null) return;
-            _lookShown = Vector2.MoveTowards(_lookShown, _look, Time.unscaledDeltaTime * 8f);
             const float unit = CharacterArt.ArtPixel / 450f;
+            var target = new Vector2(_facing < 0 ? _set.LookLeft : 0f, _lookUp * LookUpPixels * unit);
+            _pupilsAt = Vector2.MoveTowards(_pupilsAt, target, LookSpeed * unit * Time.unscaledDeltaTime);
             // Snap to whole art pixels so the pupils stay on the pixel grid.
-            _pupils.localPosition = new Vector3(Mathf.Round(_lookShown.x * LookPixels) * unit, Mathf.Round(_lookShown.y * LookPixels * 0.5f) * unit, 0f);
+            _pupils.localPosition = new Vector3(Mathf.Round(_pupilsAt.x / unit) * unit, Mathf.Round(_pupilsAt.y / unit) * unit, 0f);
         }
     }
 }

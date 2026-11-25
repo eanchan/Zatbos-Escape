@@ -29,6 +29,9 @@ namespace LetterPlatformer.Game
             public Layer[] Layers;
             /// <summary>The body's ink in canvas units, centred on the canvas (so -0.5..0.5).</summary>
             public Rect Body;
+            /// <summary>The art faces right (pupils drawn on the right of the eyes); this many canvas units moves the
+            /// pupils to the mirror spot so it looks left. 0 for art without eyes and pupils.</summary>
+            public float LookLeft;
         }
 
         private static readonly Dictionary<string, Set> Sets = new Dictionary<string, Set>();
@@ -61,6 +64,15 @@ namespace LetterPlatformer.Game
                 }
             }
             float w = texs[0].width, h = texs[0].height;
+            Texture2D eyes = System.Array.Find(texs, t => t.name.EndsWith("_eyes"));
+            Texture2D pupils = System.Array.Find(texs, t => t.name.EndsWith("_pupils"));
+            if (eyes != null && pupils != null)
+            {
+                // Mirror the pupils inside the eyes: their new left edge is as far from the eyes' left edge as their
+                // right edge is now from the eyes' right edge.
+                RectInt e = InkRect(eyes), pu = InkRect(pupils);
+                set.LookLeft = (e.xMin + e.xMax - pu.xMin - pu.xMax) / w;
+            }
             set.Body = new Rect(body.x / w - 0.5f, body.y / h - 0.5f, body.width / w, body.height / h);
             return Sets[key] = set;
         }

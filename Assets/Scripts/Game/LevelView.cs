@@ -62,6 +62,7 @@ namespace LetterPlatformer.Game
         private SpriteRenderer _playerBox;
         private TextMeshPro _playerGlyph;
         private ArtRig _playerArt;
+        private int _playerFacing = 1;
         private char _playerShownGlyph;
         private float _punch, _flash, _shake;
         private float _boing = -1f; // seconds since a spring snapped (-1: none)
@@ -156,6 +157,7 @@ namespace LetterPlatformer.Game
             _playerBox = Glyphs.Quad(_player, "Box", Vector2.zero, Vector2.one, Color.white, _mat, 7);
             _playerGlyph = Glyphs.Text(_player, "Glyph", "a", Vector2.zero, 1f, Color.white, _font, 8);
             _playerArt = null;
+            _playerFacing = 1;
             _playerShownGlyph = '\0';
             _playerShownTilt = 0;
             _springBar = new GameObject("Spring timer").transform;
@@ -486,7 +488,9 @@ namespace LetterPlatformer.Game
             if (_playerArt != null)
             {
                 _playerArt.SetColor(_flash > 0f ? Color.Lerp(Color.white, Palette.Danger, 0.7f) : Color.white);
-                _playerArt.Look(new Vector2(Mathf.Clamp(p.VX / 4f, -1f, 1f), Mathf.Clamp(p.VY / 8f, -1f, 1f)));
+                if (p.VX > 0.5f) _playerFacing = 1;
+                else if (p.VX < -0.5f) _playerFacing = -1;
+                _playerArt.Look(_playerFacing, p.Grounded ? 0f : p.VY / 8f);
             }
             _player.gameObject.SetActive(!World.Dead);
 
