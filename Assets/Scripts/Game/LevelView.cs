@@ -61,6 +61,7 @@ namespace LetterPlatformer.Game
         private Transform _player;
         private SpriteRenderer _playerBox;
         private TextMeshPro _playerGlyph;
+        private ArtRig _playerArt;
         private char _playerShownGlyph;
         private float _punch, _flash, _shake;
         private float _boing = -1f; // seconds since a spring snapped (-1: none)
@@ -139,7 +140,7 @@ namespace LetterPlatformer.Game
             {
                 var t = new GameObject("Hazard " + h.Digit).transform;
                 t.SetParent(_dynRoot, false);
-                TileArt.Hazard(t, h.Digit, _font);
+                TileArt.Hazard(t, h.Digit, _font, _mat);
                 _hazards.Add(t);
             }
             _notes.Clear();
@@ -154,6 +155,7 @@ namespace LetterPlatformer.Game
             _player.SetParent(_dynRoot, false);
             _playerBox = Glyphs.Quad(_player, "Box", Vector2.zero, Vector2.one, Color.white, _mat, 7);
             _playerGlyph = Glyphs.Text(_player, "Glyph", "a", Vector2.zero, 1f, Color.white, _font, 8);
+            _playerArt = null;
             _playerShownGlyph = '\0';
             _playerShownTilt = 0;
             _springBar = new GameObject("Spring timer").transform;
@@ -423,6 +425,13 @@ namespace LetterPlatformer.Game
                     _playerGlyph.transform.localRotation = turn;
                 }
                 else _playerGlyph.transform.localRotation = Quaternion.identity;
+
+                // The artist's sprite, where there is one (upright only: lying down is A's, which has none yet).
+                if (_playerArt != null) Destroy(_playerArt.gameObject);
+                _playerArt = p.Tilt == 0 ? CharacterArt.Build(_player, CharacterArt.KeyFor(p.Form.Glyph), _mat, 6) : null;
+                if (_playerArt != null) _playerArt.Fit(new Vector2(0f, size.y * 0.5f), size, p.Form.Wound);
+                _playerGlyph.gameObject.SetActive(_playerArt == null);
+                _playerBox.gameObject.SetActive(_playerArt == null);
             }
             Vector2 pos = Vector2.Lerp(_prevPlayer, new Vector2(p.X, p.Y), alpha);
             _punch = Mathf.MoveTowards(_punch, 0f, dt * 2f);
@@ -474,6 +483,11 @@ namespace LetterPlatformer.Game
             Color c = _flash > 0f ? Palette.Danger : Palette.ForLetter(p.Form.Glyph);
             _playerGlyph.color = c;
             _playerBox.color = Palette.WithAlpha(c, 0.16f);
+            if (_playerArt != null)
+            {
+                _playerArt.SetColor(_flash > 0f ? Color.Lerp(Color.white, Palette.Danger, 0.7f) : Color.white);
+                _playerArt.Look(new Vector2(Mathf.Clamp(p.VX / 4f, -1f, 1f), Mathf.Clamp(p.VY / 8f, -1f, 1f)));
+            }
             _player.gameObject.SetActive(!World.Dead);
 
             for (int i = 0; i < _crates.Count; i++)

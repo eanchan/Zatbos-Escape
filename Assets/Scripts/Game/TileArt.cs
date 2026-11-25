@@ -70,6 +70,12 @@ namespace LetterPlatformer.Game
                     built.Exit = Glyphs.Text(tr, "Glyph", ">", center, 1.2f, Palette.Exit, font, 4);
                     break;
                 case TileType.Pickup:
+                    ArtRig key = CharacterArt.Build(tr, CharacterArt.ShiftKey, mat, 4);
+                    if (key != null)
+                    {
+                        key.Fit(center, Vector2.one * 0.8f);
+                        break;
+                    }
                     Glyphs.Quad(tr, "Key", center, Vector2.one * 0.7f, Palette.WithAlpha(Palette.Accent, 0.25f), mat, 2);
                     Glyphs.Text(tr, "Glyph", "↑", center, 0.8f, Palette.Accent, font, 4);
                     break;
@@ -89,8 +95,15 @@ namespace LetterPlatformer.Game
         }
 
         /// <summary>A hazard digit, as children of <paramref name="t"/> (origin = bottom-left of its box).</summary>
-        public static void Hazard(Transform t, char digit, TMP_FontAsset font, int order = 6)
+        public static void Hazard(Transform t, char digit, TMP_FontAsset font, Material mat = null, int order = 5)
         {
+            float size = Sim.Hazard.Size;
+            ArtRig art = CharacterArt.Build(t, CharacterArt.KeyFor(digit), mat, order);
+            if (art != null)
+            {
+                art.Fit(new Vector2(size * 0.5f, size * 0.5f), new Vector2(size, size));
+                return;
+            }
             TextMeshPro g = Glyphs.Text(t, "Glyph", digit.ToString(), Vector2.zero, 1f, Palette.ForDigit(digit - '0'), font, order);
             float s = Sim.Hazard.Size;
             Glyphs.FitInk(g, new Vector2(s * 0.5f, s * 0.5f), new Vector2(s, s));
@@ -102,6 +115,13 @@ namespace LetterPlatformer.Game
         {
             var size = new Vector2(form.Width, form.Height);
             Color c = Palette.ForLetter(form.Glyph);
+            ArtRig art = CharacterArt.Build(t, CharacterArt.KeyFor(form.Glyph), mat, order);
+            if (art != null)
+            {
+                art.Fit(new Vector2(0f, size.y * 0.5f), size, form.Wound);
+                art.SetColor(new Color(1f, 1f, 1f, alpha));
+                return (null, null);
+            }
             SpriteRenderer box = Glyphs.Quad(t, "Box", new Vector2(0f, size.y * 0.5f), size, Palette.WithAlpha(c, 0.16f * alpha), mat, order);
             TextMeshPro glyph = Glyphs.Text(t, "Glyph", form.Glyph.ToString(), Vector2.zero, 1f, Palette.WithAlpha(c, alpha), font, order + 1);
             Glyphs.FitInk(glyph, new Vector2(0f, size.y * 0.5f), size);
@@ -131,7 +151,7 @@ namespace LetterPlatformer.Game
                 bool grounded = g == '7' || g == '0';
                 float inset = (1f - Sim.Hazard.Size) * 0.5f;
                 tr.localPosition = new Vector2(x + inset, y + (grounded ? 0f : inset));
-                Hazard(tr, g, font);
+                Hazard(tr, g, font, mat);
             }
             else if (g == '*')
             {
