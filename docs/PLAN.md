@@ -32,7 +32,11 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
   floating crate sinks it. A crate in an updraft column (or sitting on its base) blocks the air above it; the carets
   drift up only where the air flows.
 - **Numbers**: `1`-`6` static, `7` patrols, `8` up/down, `0` rolls, `9` charges (waits until it sees you on its level,
-  then runs at you).
+  then runs at you, even off an edge). A falling or sliding crate squashes a number (a rising one carries it). Walking
+  numbers step up/down half a tile, so they cross a raft of floating crates; `7` still turns at edges and water, `0`
+  and `9` fall in and sink. Numbers weigh down plates; crates block a `9`'s view; doors won't close on a number.
+  (`Sim/WorldNumbers.cs`, tests `NumberRulesTests`.) The full letter × tile cross-reference with puzzle seeds is the
+  "Shift Crossings" page (Nov 25).
 - **Plates and doors are wired**: `wire N: x y, ...` in the level header; a door opens while every plate on its wire is
   pressed. Unwired ones form one group (all unwired plates open all unwired doors).
 - **Notes** can wait: `note x y after 2: text` only appears once you've collected 2 shifts.
@@ -52,6 +56,10 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 09 | raft | knock a crate into the water: from the water you only swim-jump, from the floating crate you reach the ledge |
 | 10 | sink | A lands on a floating crate and sinks with it; at the bottom it fires through a window onto a plate |
 | 11 | two ways | a or z at the top: the obvious a route only breaks one of two cracked walls; z goes away and crawls back |
+| 12 | drop it | as A, shoot a crate down a hole: it squashes a spike and becomes a stepping stone over the pit |
+| 13 | lure | a `9` in a low hall: let it see you across a pit and it runs in |
+| 14 | ferry | crates hide you from a `9`; shoot them into the canal as a raft; it crosses into a plate well and holds the door |
+| 15 | roller well | shoot a `0`'s cracked wall; it rolls out into a plate well; the door opens |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
 

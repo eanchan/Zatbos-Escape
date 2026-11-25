@@ -601,7 +601,8 @@ namespace LetterPlatformer.Sim
             foreach (Crate c in order)
             {
                 if (!c.Active) continue;
-                if (c.SlideLeft > 0f)
+                bool sliding = c.SlideLeft > 0f;
+                if (sliding)
                 {
                     float step = Mathf.Min(c.SlideLeft, CrateSlideSpeed * Dt) * c.SlideDir;
                     float slid = PushCrateX(c, step, 0);
@@ -622,6 +623,8 @@ namespace LetterPlatformer.Sim
                     c.VY = 0f;
                 }
                 c.Y += moved;
+                if (moved < -1e-4f || sliding) CrateCrush(c);
+                else if (moved > 0f) CarryNumbers(c, moved);
                 if (riding && moved > 0f)
                 {
                     // Carry whoever stands on it (so a rising crate never swallows you).
@@ -651,13 +654,14 @@ namespace LetterPlatformer.Sim
                         float speed = h.Kind == HazardKind.Patrol ? 2.5f : 3.5f;
                         float dx = h.Dir * speed * Dt;
                         float mx = SweepX(h.Box, dx, ctx);
-                        h.X += mx;
                         bool blocked = Mathf.Abs(mx) < Mathf.Abs(dx) - 1e-5f;
+                        if (blocked && grounded && TryStepUp(h, dx, ctx)) blocked = false;
+                        else h.X += mx;
                         bool ledge = false;
                         if (h.Kind == HazardKind.Patrol && grounded)
                         {
                             float probeX = h.Dir > 0 ? h.X + Hazard.Size + 0.05f : h.X - 0.05f;
-                            ledge = !Supports(Mathf.FloorToInt(probeX), Mathf.FloorToInt(h.Y - 0.1f));
+                            ledge = !WalkerSupported(probeX, h.Y);
                         }
                         if (blocked || ledge) h.Dir = -h.Dir;
                         break;
@@ -723,7 +727,7 @@ namespace LetterPlatformer.Sim
             if (Player.Form.Heavy && !Dead && Player.Box.Overlaps(zone)) return true;
             foreach (Crate c in Crates)
                 if (c.Active && c.Box.Overlaps(zone)) return true;
-            return false;
+            return NumberOnPlate(zone);
         }
 
         private bool DoorBlocked(int channel)
@@ -735,6 +739,7 @@ namespace LetterPlatformer.Sim
                 if (Player.Box.Overlaps(cell)) return true;
                 foreach (Crate c in Crates)
                     if (c.Active && c.Box.Overlaps(cell)) return true;
+                if (NumberOnPlate(cell)) return true;
             }
             return false;
         }

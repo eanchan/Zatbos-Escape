@@ -36,18 +36,18 @@ namespace LetterPlatformer.Sim
             Add('"', "spring", "launches light letters ~6.5 tiles up", Category.Terrain);
             Add('^', "updraft", "lifts light letters", Category.Terrain);
             Add('~', "water", "light letters float and swim-jump, heavy letters sink slowly", Category.Terrain);
-            Add('-', "plate", "pressed by a heavy letter or a crate", Category.Terrain);
+            Add('-', "plate", "pressed by a heavy letter, a crate or a number", Category.Terrain);
             Add('|', "door", "open while every plate is pressed", Category.Terrain);
             Add('>', "exit", "finish the level", Category.Terrain);
             Add('*', "start", "where the player starts (one per level)", Category.Thing);
             Add('!', "shift", "collect it: a becomes A right on this spot (mid-air it drops straight down); z winds up into a spring", Category.Thing);
-            Add('&', "crate", "falls, floats, heavy letters push it, growing lifts it", Category.Thing);
+            Add('&', "crate", "falls, floats, heavy letters push it, growing lifts it; squashes a number it lands on", Category.Thing);
             foreach (char f in LetterForms.Families)
                 Add(f, $"{f} station", $"become {f} (keeps your case: {char.ToUpperInvariant(f)} becomes {char.ToUpperInvariant(f)})", Category.Station);
             Add('1', "spike", "a number that stays put (any of 1-6)", Category.Hazard);
             for (char d = '2'; d <= '6'; d++) Add(d, "spike " + d, "static hazard", Category.Hazard);
             Add('9', "charger", "waits; when it sees you on its level, it runs at you", Category.Hazard);
-            Add('7', "patroller", "walks, turns at walls and ledges", Category.Hazard);
+            Add('7', "patroller", "walks, turns at walls and ledges; steps onto floating crates", Category.Hazard);
             Add('8', "lift hazard", "moves up and down between walls", Category.Hazard);
             Add('0', "roller", "rolls, turns at walls, falls off ledges", Category.Hazard);
         }

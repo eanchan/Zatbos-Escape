@@ -1,0 +1,14 @@
+# roller well: shoot the 0's cracked wall; it rolls out and drops into the well onto the plate; the door opens.
+hold right
+until form A        # the shift
+hold none
+wait 0.3
+frames 33 right     # lean right and tip over
+hold none
+wait 1.0
+shift               # break the 0's cracked wall
+wait 6              # it rolls out, along, and into the well, onto the plate
+hold right
+until x > 7.9
+jump 0.4            # over the well
+until x > 28.6      # through its room and the open door

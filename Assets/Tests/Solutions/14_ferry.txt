@@ -1,0 +1,15 @@
+# ferry: shoot the crates into the canal; the 9 sees you, crosses the raft and falls into the well onto the plate.
+hold right
+until form A        # the shift
+hold none
+wait 0.3
+frames 33 right     # lean right and tip over
+hold none
+wait 1.0
+shift               # both crates slide into the canal: a raft
+wait 6              # the 9 sees you, runs over the raft and into the well, onto the plate
+hold right
+until x > 7.9
+jump 0.4            # over the well (the 9 is stuck in it, holding the door open)
+until x > 15
+until x > 28.6      # over the raft, through the open door

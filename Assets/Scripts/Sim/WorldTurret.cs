@@ -294,8 +294,9 @@ namespace LetterPlatformer.Sim
             if (h.Dir == 0) return;
             float dx = h.Dir * ChargerSpeed * Dt;
             float mx = SweepX(h.Box, dx, ctx);
-            h.X += mx;
-            if (Mathf.Abs(mx) < Mathf.Abs(dx) - 1e-5f) h.Dir = 0; // hit a wall: wait again
+            bool grounded = h.VY == 0f;
+            if (Mathf.Abs(mx) >= Mathf.Abs(dx) - 1e-5f) h.X += mx;
+            else if (!(grounded && TryStepUp(h, dx, ctx))) { h.X += mx; h.Dir = 0; } // hit a wall: wait again
         }
 
         /// <summary>Can number <paramref name="h"/> see you: you're level with it, near enough, nothing solid between.</summary>
@@ -313,7 +314,7 @@ namespace LetterPlatformer.Sim
             var ray = new Box(Mathf.Min(hx, p.X), eye - 0.05f, Mathf.Max(hx, p.X), eye + 0.05f);
             for (int x = x0; x <= x1; x++)
                 if (SolidOverlaps(x, y, ray)) return false;
-            return true;
+            return !CrateBlocksView(ray);
         }
 
         private void ShotContact(Shot s)
