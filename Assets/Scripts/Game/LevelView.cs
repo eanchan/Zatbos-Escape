@@ -148,8 +148,17 @@ namespace LetterPlatformer.Game
             _notes.Clear();
             foreach (LevelNote n in level.Notes)
             {
-                TextMeshPro t = Glyphs.Text(_cellsRoot, "Note", n.Text, n.Position, 0.75f, Palette.WithAlpha(Palette.FieldText, 0.75f), _font, 1);
+                // Sized to the screen (0.75 tiles on a big 32×18 screen), shrunk and nudged to stay inside it.
+                float h = 0.75f * level.ScreenH / LevelData.BigScreenHeight;
+                TextMeshPro t = Glyphs.Text(_cellsRoot, "Note", n.Text, n.Position, h, Palette.WithAlpha(Palette.FieldText, 0.75f), _font, 1);
                 t.characterSpacing = 2f;
+                t.ForceMeshUpdate();
+                float maxW = level.ScreenW - 1f, w = t.preferredWidth;
+                if (w > maxW) { t.fontSize *= maxW / w; w = maxW; }
+                float left = Mathf.Floor(n.Position.x / level.ScreenW) * level.ScreenW;
+                var p = (Vector2)t.transform.localPosition;
+                p.x = Mathf.Clamp(p.x, left + 0.5f + w * 0.5f, left + level.ScreenW - 0.5f - w * 0.5f);
+                t.transform.localPosition = p;
                 _notes.Add((t, n.AfterShifts));
             }
 
@@ -527,8 +536,12 @@ namespace LetterPlatformer.Game
                 _shots[i].transform.localPosition = new Vector2(s.X, s.Y);
                 _shots[i].transform.localScale = s.Dir.x != 0f ? new Vector3(Shot.Size * 1.6f, Shot.Size * 0.6f, 1f) : new Vector3(Shot.Size * 0.6f, Shot.Size * 1.6f, 1f);
             }
+            // Only the latest stage of notes shows: notes for 2 shifts replace the ones for 1, and so on.
+            int stage = int.MinValue;
+            foreach (var (_, after) in _notes)
+                if (after <= World.Shifts && after > stage) stage = after;
             foreach (var (text, after) in _notes)
-                if (text != null) text.gameObject.SetActive(World.Shifts >= after);
+                if (text != null) text.gameObject.SetActive(after == stage);
             // Updrafts: carets drift up through the column (still where a crate blocks the air).
             float drift = Mathf.Repeat(Time.unscaledTime * 1.2f, 1f);
             foreach (var (cell, caret) in _carets)

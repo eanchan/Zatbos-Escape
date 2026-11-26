@@ -1,21 +1,19 @@
-# wind up (designer's version): wound by the first shift, under the low ceiling, fire the crates up; into the
-# corridor, wound again at its far end, burst the cracks from below, hop up to the exit.
+# wind up: wound by the shift, under the low ceiling, fire the crates up the shaft; jump up into the corridor,
+# wound again at its end, burst the cracks from below, hop up to the exit.
 hold right
-until x > 16.3   # wound by the first shift, under the low ceiling, to the crates
+until x > 9.7
 hold none
 wait 0.3
-shift            # the crates fly up onto the bridge
+shift
 wait 1.5
 jump 0.5
 hold right
-until x > 19.0   # up into the corridor
-wait 0.3
-until x > 25.7   # the far shift: wound again
+until x > 14.2
 hold left
-until x < 22.6   # under the cracks
+until x < 13.0
 hold none
 wait 0.3
-shift            # burst through the cracks
+shift
 wait 1.5
 jump 0.5
-hold right       # up through the hole to the exit
+hold right

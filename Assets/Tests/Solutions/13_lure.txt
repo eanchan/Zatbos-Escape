@@ -1,9 +1,9 @@
 # lure: show yourself and wait: the 9 charges straight into the pit. Rushing across gets you caught.
 hold right
-until x > 8.0       # it sees you and charges
+until x > 3.5
 hold none
-wait 4              # ...straight into the pit
+wait 4
 hold right
-until x > 11.2
-jump 0.4            # over the pit (and the 9 in it)
-until x > 28.6
+until x > 4.4
+jump 0.4
+until x > 14

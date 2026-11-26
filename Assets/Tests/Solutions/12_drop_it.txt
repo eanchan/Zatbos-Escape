@@ -1,8 +1,8 @@
 # drop it: as A, shoot the crate down the hole; it squashes the spike it lands on and becomes a stepping stone.
 hold right
-until x > 3.0
+until x > 1.6
 jump 0.5            # onto the step
-until x > 5.3
+until x > 3.6
 jump 0.5            # up to the upper room
 until form A        # the shift
 hold none
@@ -13,16 +13,12 @@ wait 1.0
 shift               # the crate slides down the hole onto a spike
 wait 1.5
 hold left
-until x < 5.0       # back off the upper floor, down onto the step
+until x < 3.2       # back off the upper floor, down onto the step
 hold none
 wait 0.6
 hold right          # into the low corridor
-until x > 11.2
-jump 0.3            # onto the crate
-until x > 14.1
-hold none
-wait 0.5
-hold right
-wait 0.1
-jump 0.2            # a low hop over the rest of the pit (a high one goes up the hole)
-until x > 28.6
+until x > 8.4
+jump 0.2            # onto the crate
+until x > 11.6
+jump 0.1            # a low hop over the last gap (a high one goes up the hole)
+until x > 14

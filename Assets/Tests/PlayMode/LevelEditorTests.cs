@@ -75,14 +75,14 @@ namespace LetterPlatformer.Tests
             LevelEditor e = g.Editor;
             Assert.That(g.Current, Is.EqualTo(GameRoot.State.Editor));
             Assert.That(e.Current, Is.EqualTo(LevelEditor.Mode.Edit));
-            Assert.That(e.Doc.Get(5, 1), Is.EqualTo('.'));
+            Assert.That(e.Doc.Get(7, 1), Is.EqualTo('.'));
 
-            e.PaintCell(5, 1, '#');
+            e.PaintCell(7, 1, '#');
             e.Commit("test wall");
             Assert.That(e.Dirty);
             yield return Tap(_kb.tabKey);
             Assert.That(e.Current, Is.EqualTo(LevelEditor.Mode.Play));
-            Assert.That(e.TestWorld.Tile(5, 1), Is.EqualTo(TileType.Solid), "the test plays the edited level");
+            Assert.That(e.TestWorld.Tile(7, 1), Is.EqualTo(TileType.Solid), "the test plays the edited level");
             Assert.That(e.RecordingValid, "a run from the start is recorded");
 
             yield return Tap(_kb.tabKey);
@@ -92,7 +92,7 @@ namespace LetterPlatformer.Tests
             yield return Tap(_kb.zKey);
             Release(_kb.leftCtrlKey);
             yield return null;
-            Assert.That(e.Doc.Get(5, 1), Is.EqualTo('.'), "Ctrl+Z undid the wall");
+            Assert.That(e.Doc.Get(7, 1), Is.EqualTo('.'), "Ctrl+Z undid the wall");
             Assert.That(e.Dirty, Is.False);
         }
 

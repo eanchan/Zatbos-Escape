@@ -65,14 +65,14 @@ The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/`
 
 ## Level structure
 
-- Most levels are one fixed 32×18 screen. Multi-screen levels slide the camera between fixed screens (one
+- Levels are one fixed 16×9 screen (zoomed in on the art); `screen: 32x18` in the header gives a level big screens. Multi-screen levels slide the camera between fixed screens (one
   CinemachineCamera per screen, priority switch, 0.5 s ease).
 - Flow: **Start** → level 1 → finishing one loads the next → "the end". **Continue** resumes at the first unfinished
   level; **level select** unlocks a level once the previous one is done.
 
 ## Level file format
 
-Text files in `Assets/Resources/Levels/` (whole screens of 32×18). Header lines, `---`, then the grid (top row first).
+Text files in `Assets/Resources/Levels/` (whole screens of 16×9, or of the `screen: WxH` size). Header lines, `---`, then the grid (top row first).
 
 ```
 title: mind the gap

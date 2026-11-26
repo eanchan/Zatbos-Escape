@@ -3,16 +3,16 @@ hold right
 until form A
 hold none
 wait 0.3
-shift            # fire up: the crack above breaks, you're a again
+shift
 wait 0.4
 jump 0.5
 wait 0.28
 hold right
-until form A     # second shift
+until form A
 hold none
 wait 0.3
-frames 33 right  # hold right: A leans, then tips over
+frames 33 right
 wait 0.9
-shift            # fire right: the cracked wall breaks
+shift
 wait 0.4
 hold right

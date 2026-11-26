@@ -1,8 +1,8 @@
 # wind up, stand under the crate, let go: the crate flies up through the bridge onto the plate
 hold right
-until x > 8.3
+until x > 7.3
 hold none
 wait 0.3
 shift
-wait 1.5         # the crate goes up, lands on the plate; z settles
+wait 1.5
 hold right

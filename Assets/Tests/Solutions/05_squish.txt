@@ -1,24 +1,25 @@
-# squish (designer's version): spring up through the shift (wound), drop from the bridge's right end, wait under
-# the crate hallway for the 7, fire its crate into the roof, spring back up and drop down the gap to the exit.
+# squish: spring up through the shift (wound), drop from the bridge, wait under the crate hallway for the 7,
+# fire its crate into the roof, spring back up and over the wall onto the crates, along to the exit.
 hold right
-until x > 12.7
-hold none        # the spring: straight up through the shift (wound up), back down onto the bridge
-wait 2.0
-hold right       # to the bridge's right end, clear of the spring below
-wait 0.4
+until x > 3.4
 hold none
-down on          # drop back through the bridge
+wait 2.0
+hold right
+wait 0.25
+hold none
+down on
 wait 0.5
 down off
 hold right
-until x > 22.0   # under the crate hallway
+until x > 10.0
 hold none
-wait 1.14        # the 7 walks overhead
-shift            # its crate fires into the roof: squished; the crate drops back
+wait 0.55
+shift
 wait 1.5
 hold left
-until x < 13.9   # back to the spring
+until x < 3.9
 hold none
-wait 1.6         # up and back down onto the bridge
+wait 1.6
 jump 0.5
-hold right       # over the wall, down the gap onto the crates, along to the exit
+hold right
+until x > 14
