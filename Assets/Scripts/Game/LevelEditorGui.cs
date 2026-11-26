@@ -382,6 +382,15 @@ namespace LetterPlatformer.Game
                     SetStartLetter(f);
             GUILayout.EndHorizontal();
             GUILayout.Label($"size: {Doc.ScreensX} × {Doc.ScreensY} screens. A level is made of screens; the camera slides between them.", _small);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("screen", "how big one screen is, in tiles: smaller screens show everything bigger"), _dim, GUILayout.Width(52));
+            bool small = Doc.ScreenW == LevelData.ScreenWidth && Doc.ScreenH == LevelData.ScreenHeight;
+            bool big = Doc.ScreenW == LevelData.BigScreenWidth && Doc.ScreenH == LevelData.BigScreenHeight;
+            if (GUILayout.Button(new GUIContent($"{LevelData.ScreenWidth}×{LevelData.ScreenHeight}", "the default: close up, the art shows big"), small ? _glyphOn : _glyph, GUILayout.Height(26)))
+                SetScreenSize(LevelData.ScreenWidth, LevelData.ScreenHeight);
+            if (GUILayout.Button(new GUIContent($"{LevelData.BigScreenWidth}×{LevelData.BigScreenHeight}", "the first levels' size: twice as much room, everything half the size"), big ? _glyphOn : _glyph, GUILayout.Height(26)))
+                SetScreenSize(LevelData.BigScreenWidth, LevelData.BigScreenHeight);
+            GUILayout.EndHorizontal();
             GUILayout.Label("add a screen:", _dim);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(new GUIContent("+ left", "add a screen on the left"), _btn)) Resize(1, 0, 0, 0);
@@ -612,7 +621,7 @@ namespace LetterPlatformer.Game
             {
                 char g = Doc.Get(_hover);
                 string sel = _selection != null ? $"   selection {_selection.Value.width}x{_selection.Value.height}" : "";
-                left = $"x {_hover.x}  y {_hover.y}   screen {_hover.x / LevelData.ScreenWidth},{_hover.y / LevelData.ScreenHeight}   " +
+                left = $"x {_hover.x}  y {_hover.y}   screen {_hover.x / Doc.ScreenW},{_hover.y / Doc.ScreenH}   " +
                        $"{(g == '.' ? "empty" : $"'{g}' {Legend.NameOf(g)}")}{sel}";
             }
             else left = "wheel zoom · middle-drag / space-drag / arrows pan · F frame · F1 help";

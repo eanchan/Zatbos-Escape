@@ -1,5 +1,6 @@
 title: point and shoot
 start: a
+screen: 32x18
 note 10 4: ↑ makes you big: A, right on the spot
 note 10 5 after 1: SHIFT fires out of A's tip, and you're small again
 note 16 8 after 2: hold ← or → : A leans, then tips over

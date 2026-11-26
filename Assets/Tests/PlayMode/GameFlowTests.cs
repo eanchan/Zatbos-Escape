@@ -109,7 +109,7 @@ namespace LetterPlatformer.Tests
             // A two-screen room of our own (the game's levels are all one screen for now).
             const string id = "zz_camera_test";
             string path = LetterPlatformer.Authoring.LevelFiles.PathOf(id, LetterPlatformer.Authoring.LevelFiles.Folder.Custom);
-            LetterPlatformer.Authoring.LevelFiles.Write(path, LetterPlatformer.Authoring.LevelDoc.NewRoom(id, 2, 1).ToText());
+            LetterPlatformer.Authoring.LevelFiles.Write(path, LetterPlatformer.Authoring.LevelDoc.NewRoom(id, 2, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight).ToText());
             g.PlayCustom(id);
             System.IO.File.Delete(path);
             yield return new WaitForSecondsRealtime(0.2f);

@@ -97,11 +97,11 @@ namespace LetterPlatformer.Game
             for (int sy = 0; sy < doc.ScreensY; sy++)
             for (int sx = 0; sx < doc.ScreensX; sx++)
             {
-                var c = new Vector2((sx + 0.5f) * LevelData.ScreenWidth, (sy + 0.5f) * LevelData.ScreenHeight);
-                Glyphs.Quad(_frameRoot, "Backdrop", c, new Vector2(LevelData.ScreenWidth, LevelData.ScreenHeight),
+                var c = new Vector2((sx + 0.5f) * doc.ScreenW, (sy + 0.5f) * doc.ScreenH);
+                Glyphs.Quad(_frameRoot, "Backdrop", c, new Vector2(doc.ScreenW, doc.ScreenH),
                     Palette.WithAlpha(Palette.Grid, 0.18f), _mat, -10);
                 TextMeshPro label = Glyphs.Text(_frameRoot, "Screen", $"{sx},{sy}",
-                    new Vector2(sx * LevelData.ScreenWidth + 1.2f, (sy + 1) * LevelData.ScreenHeight + 0.6f), 0.7f,
+                    new Vector2(sx * doc.ScreenW + 1.2f, (sy + 1) * doc.ScreenH + 0.6f), 0.7f,
                     Palette.WithAlpha(Palette.Accent, 0.6f), _font, 30);
                 label.alignment = TextAlignmentOptions.Left;
                 label.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -119,8 +119,8 @@ namespace LetterPlatformer.Game
             for (int sy = 0; sy < doc.ScreensY; sy++)
             for (int sx = 0; sx < doc.ScreensX; sx++)
             {
-                float x0 = sx * LevelData.ScreenWidth, y0 = sy * LevelData.ScreenHeight;
-                Outline(_frameRoot, new Rect(x0, y0, LevelData.ScreenWidth, LevelData.ScreenHeight), 0.08f,
+                float x0 = sx * doc.ScreenW, y0 = sy * doc.ScreenH;
+                Outline(_frameRoot, new Rect(x0, y0, doc.ScreenW, doc.ScreenH), 0.08f,
                     Palette.WithAlpha(Palette.Accent, 0.35f), 21);
             }
         }

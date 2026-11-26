@@ -114,7 +114,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void GrowingTheLevelLeftMovesTheRunWithIt()
         {
-            LevelDoc doc = LevelDoc.NewRoom("t");
+            LevelDoc doc = LevelDoc.NewRoom("t", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             var w = new World(doc.ToLevelData());
             SimTestUtil.Seconds(w, 0.3f, Right);
             float x = w.Player.X;
@@ -146,7 +146,7 @@ namespace LetterPlatformer.Tests
             rows.Add(new string('#', 32));
             for (int i = 0; i < 18 - bottomRows.Length; i++) rows.Add("#" + new string('.', 30) + "#");
             for (int i = 1; i < bottomRows.Length; i++) rows.Add(bottomRows[i]);
-            return "title: t\nstart: a\n---\n" + string.Join("\n", rows);
+            return "title: t\nstart: a\nscreen: 32x18\n---\n" + string.Join("\n", rows);
         }
     }
 }

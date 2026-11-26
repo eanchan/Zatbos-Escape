@@ -4,7 +4,7 @@ using UnityEngine;
 namespace LetterPlatformer.Audio
 {
     /// <summary>
-    /// A small pool of 2D sources for sound effects (no music for now). Volumes come from <see cref="GameSettings"/> and update
+    /// A small pool of 2D sources for sound effects, plus the background music (<see cref="MusicPlayer"/>). Volumes come from <see cref="GameSettings"/> and update
     /// live. Static calls are no-ops when no service exists (tests).
     /// </summary>
     public sealed class AudioService : MonoBehaviour
@@ -36,6 +36,7 @@ namespace LetterPlatformer.Audio
                 s.spatialBlend = 0f;
                 _pool[i] = s;
             }
+            gameObject.AddComponent<MusicPlayer>();
         }
 
         private void OnEnable()

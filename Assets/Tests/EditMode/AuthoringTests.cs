@@ -24,7 +24,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void ANewRoomIsWalledWithAStartAndExit()
         {
-            LevelDoc d = LevelDoc.NewRoom("x");
+            LevelDoc d = LevelDoc.NewRoom("x", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             Assert.That(d.Width, Is.EqualTo(32));
             Assert.That(d.Height, Is.EqualTo(18));
             Assert.That(d.Get(0, 5), Is.EqualTo('#'));
@@ -36,7 +36,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void PlacingAStartMovesTheOldOne()
         {
-            LevelDoc d = LevelDoc.NewRoom("x");
+            LevelDoc d = LevelDoc.NewRoom("x", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             d.Set(10, 5, '*');
             Assert.That(d.Count('*'), Is.EqualTo(1));
             Assert.That(d.FindStart(), Is.EqualTo(new Vector2Int(10, 5)));
@@ -45,7 +45,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void UnfinishedLevelsStillPlay()
         {
-            var d = new LevelDoc();
+            var d = new LevelDoc(1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             d.Border('#');
             Assert.That(d.Problems(), Has.Some.Contains("no start"));
             Assert.That(d.Problems(), Has.Some.Contains("no exit"));
@@ -57,7 +57,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void AddingAScreenOnTheLeftShiftsEverythingAndWallsTheNewEdge()
         {
-            LevelDoc d = LevelDoc.NewRoom("x");
+            LevelDoc d = LevelDoc.NewRoom("x", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             d.Notes.Add(new DocNote { X = 5, Y = 8, Text = "hi" });
             Vector2Int offset = d.Resize(1, 0, 0, 0);
             Assert.That(offset, Is.EqualTo(new Vector2Int(32, 0)));
@@ -74,7 +74,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void RemovingAScreenCropsAndWallsTheEdge()
         {
-            LevelDoc d = LevelDoc.NewRoom("x", 2, 1);
+            LevelDoc d = LevelDoc.NewRoom("x", 2, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             d.FillRect(new RectInt(1, 1, 62, 16), '.');
             d.Resize(0, -1, 0, 0);
             Assert.That(d.Width, Is.EqualTo(32));
@@ -84,7 +84,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void RectFloodFillAndOutline()
         {
-            var d = new LevelDoc();
+            var d = new LevelDoc(1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             d.FillRect(new RectInt(2, 2, 4, 3), '#', hollow: true);
             Assert.That(d.Get(2, 2), Is.EqualTo('#'));
             Assert.That(d.Get(3, 3), Is.EqualTo('.'), "hollow");
@@ -96,7 +96,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void RegionsCopyFlipPasteAndGoThroughText()
         {
-            var d = new LevelDoc();
+            var d = new LevelDoc(1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             d.Set(1, 1, '#');
             d.Set(2, 1, '>');
             d.Set(1, 2, 'o');
@@ -115,7 +115,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void UndoAndRedoWholeActions()
         {
-            LevelDoc d = LevelDoc.NewRoom("x");
+            LevelDoc d = LevelDoc.NewRoom("x", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             var h = new DocHistory();
             h.Reset(d);
             d.Set(5, 5, '#');
@@ -168,7 +168,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void JumpArcsMatchEachLettersJump()
         {
-            LevelDoc d = LevelDoc.NewRoom("x");
+            LevelDoc d = LevelDoc.NewRoom("x", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             LevelData level = d.ToLevelData();
             List<ReachPreview.Arc> a = ReachPreview.Compute(level, new Vector2Int(15, 1), LetterForms.Get('a'));
             List<ReachPreview.Arc> o = ReachPreview.Compute(level, new Vector2Int(15, 1), LetterForms.Get('o'));
@@ -190,7 +190,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void JumpArcsTurnRedOverHazards()
         {
-            LevelDoc d = LevelDoc.NewRoom("x");
+            LevelDoc d = LevelDoc.NewRoom("x", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             d.FillRect(new RectInt(19, 1, 8, 1), '1');
             List<ReachPreview.Arc> arcs = ReachPreview.Compute(d.ToLevelData(), new Vector2Int(15, 1), LetterForms.Get('a'));
             Assert.That(arcs[1].Died, "a's running jump lands in the spikes");

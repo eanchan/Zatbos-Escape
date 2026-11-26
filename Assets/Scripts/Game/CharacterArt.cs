@@ -32,6 +32,9 @@ namespace LetterPlatformer.Game
             /// <summary>The art faces right (pupils drawn on the right of the eyes); this many canvas units moves the
             /// pupils to the mirror spot so it looks left. 0 for art without eyes and pupils.</summary>
             public float LookLeft;
+            /// <summary>How far (canvas units) the pupils can move up / down inside the eyes, keeping the margin they're
+            /// drawn with on their right.</summary>
+            public float LookUp, LookDown;
         }
 
         private static readonly Dictionary<string, Set> Sets = new Dictionary<string, Set>();
@@ -72,6 +75,9 @@ namespace LetterPlatformer.Game
                 // right edge is now from the eyes' right edge.
                 RectInt e = InkRect(eyes), pu = InkRect(pupils);
                 set.LookLeft = (e.xMin + e.xMax - pu.xMin - pu.xMax) / w;
+                int margin = e.xMax - pu.xMax;
+                set.LookUp = Mathf.Max(0, e.yMax - pu.yMax - margin) / h;
+                set.LookDown = Mathf.Max(0, pu.yMin - e.yMin - margin) / h;
             }
             set.Body = new Rect(body.x / w - 0.5f, body.y / h - 0.5f, body.width / w, body.height / h);
             return Sets[key] = set;

@@ -39,21 +39,28 @@ namespace LetterPlatformer.Authoring
 
         private char[] _cells = Array.Empty<char>();
 
-        public int ScreensX => Width / LevelData.ScreenWidth;
-        public int ScreensY => Height / LevelData.ScreenHeight;
+        /// <summary>Screen size in tiles (header <c>screen: WxH</c>, written only when it isn't the default).</summary>
+        public int ScreenW { get; private set; } = LevelData.ScreenWidth;
+        public int ScreenH { get; private set; } = LevelData.ScreenHeight;
 
-        public LevelDoc(int screensX = 1, int screensY = 1)
+        public int ScreensX => Width / ScreenW;
+        public int ScreensY => Height / ScreenH;
+
+        public LevelDoc(int screensX = 1, int screensY = 1, int screenW = LevelData.ScreenWidth, int screenH = LevelData.ScreenHeight)
         {
-            Width = Mathf.Max(1, screensX) * LevelData.ScreenWidth;
-            Height = Mathf.Max(1, screensY) * LevelData.ScreenHeight;
+            ScreenW = screenW;
+            ScreenH = screenH;
+            Width = Mathf.Max(1, screensX) * ScreenW;
+            Height = Mathf.Max(1, screensY) * ScreenH;
             _cells = new char[Width * Height];
             for (int i = 0; i < _cells.Length; i++) _cells[i] = '.';
         }
 
         /// <summary>A fresh room: walls all round, a start bottom-left and an exit bottom-right.</summary>
-        public static LevelDoc NewRoom(string id, int screensX = 1, int screensY = 1)
+        public static LevelDoc NewRoom(string id, int screensX = 1, int screensY = 1,
+            int screenW = LevelData.ScreenWidth, int screenH = LevelData.ScreenHeight)
         {
-            var d = new LevelDoc(screensX, screensY) { Id = id, Title = id };
+            var d = new LevelDoc(screensX, screensY, screenW, screenH) { Id = id, Title = id };
             d.Border('#');
             d.Set(2, 1, '*');
             d.Set(d.Width - 3, 1, '>');
@@ -188,8 +195,8 @@ namespace LetterPlatformer.Authoring
         {
             int nsx = ScreensX + left + right, nsy = ScreensY + down + up;
             if (nsx < 1 || nsy < 1) return Vector2Int.zero;
-            int nw = nsx * LevelData.ScreenWidth, nh = nsy * LevelData.ScreenHeight;
-            var offset = new Vector2Int(left * LevelData.ScreenWidth, down * LevelData.ScreenHeight);
+            int nw = nsx * ScreenW, nh = nsy * ScreenH;
+            var offset = new Vector2Int(left * ScreenW, down * ScreenH);
             var cells = new char[nw * nh];
             for (int i = 0; i < cells.Length; i++) cells[i] = '.';
             for (int y = 0; y < Height; y++)
@@ -274,11 +281,42 @@ namespace LetterPlatformer.Authoring
             return p;
         }
 
+        /// <summary>
+        /// Switch to <paramref name="w"/>×<paramref name="h"/> screens. The grid keeps its content at the bottom-left;
+        /// it grows (empty, walled round the new edge) to whole screens if it doesn't divide evenly. Returns false if
+        /// nothing changed.
+        /// </summary>
+        public bool SetScreenSize(int w, int h)
+        {
+            if (w == ScreenW && h == ScreenH) return false;
+            int nw = Mathf.Max(1, Mathf.CeilToInt(Width / (float)w)) * w, nh = Mathf.Max(1, Mathf.CeilToInt(Height / (float)h)) * h;
+            if (nw != Width || nh != Height)
+            {
+                var cells = new char[nw * nh];
+                for (int i = 0; i < cells.Length; i++) cells[i] = '.';
+                for (int y = 0; y < Height; y++)
+                for (int x = 0; x < Width; x++)
+                    cells[y * nw + x] = _cells[y * Width + x];
+                int ow = Width, oh = Height;
+                _cells = cells;
+                Width = nw;
+                Height = nh;
+                // Wall the new outer edges.
+                if (nw > ow) for (int y = 0; y < nh; y++) SetRaw(nw - 1, y, '#');
+                if (nh > oh) for (int x = 0; x < nw; x++) SetRaw(x, nh - 1, '#');
+                if (nw > ow) for (int x = ow; x < nw; x++) { SetRaw(x, 0, '#'); SetRaw(x, nh - 1, '#'); }
+                if (nh > oh) for (int y = oh; y < nh; y++) { SetRaw(0, y, '#'); SetRaw(nw - 1, y, '#'); }
+            }
+            ScreenW = w;
+            ScreenH = h;
+            return true;
+        }
+
         // ---------------------------------------------------------------- conversion
 
         public LevelDoc Clone()
         {
-            var d = new LevelDoc(1, 1) { Id = Id, Title = Title, StartLetter = StartLetter, Width = Width, Height = Height };
+            var d = new LevelDoc(1, 1, ScreenW, ScreenH) { Id = Id, Title = Title, StartLetter = StartLetter, Width = Width, Height = Height };
             d._cells = (char[])_cells.Clone();
             d.Notes.AddRange(Notes);
             foreach (var kv in Wires) d.Wires[kv.Key] = kv.Value;
@@ -290,6 +328,7 @@ namespace LetterPlatformer.Authoring
         public bool ContentEquals(LevelDoc o)
         {
             if (o == null || o.Width != Width || o.Height != Height || o.Title != Title || o.StartLetter != StartLetter) return false;
+            if (o.ScreenW != ScreenW || o.ScreenH != ScreenH) return false;
             if (o.Wires.Count != Wires.Count) return false;
             foreach (var kv in Wires) if (!o.Wires.TryGetValue(kv.Key, out int c) || c != kv.Value) return false;
             if (o.Notes.Count != Notes.Count) return false;
@@ -311,6 +350,9 @@ namespace LetterPlatformer.Authoring
             var sb = new StringBuilder();
             sb.Append("title: ").Append(Title).Append('\n');
             sb.Append("start: ").Append(StartLetter).Append('\n');
+            if (ScreenW != LevelData.ScreenWidth || ScreenH != LevelData.ScreenHeight)
+                sb.Append("screen: ").Append(ScreenW.ToString(CultureInfo.InvariantCulture)).Append('x')
+                    .Append(ScreenH.ToString(CultureInfo.InvariantCulture)).Append('\n');
             foreach (DocNote n in Notes)
             {
                 sb.Append("note ").Append(n.X.ToString(CultureInfo.InvariantCulture)).Append(' ')
@@ -357,7 +399,7 @@ namespace LetterPlatformer.Authoring
         {
             // Let the real parser check the shape and notes (throws LevelFormatException with a line number).
             LevelData parsed = LevelParser.Parse(id, text, requireWholeScreens: true, requireStartAndExit: false);
-            var d = new LevelDoc(parsed.ScreensX, parsed.ScreensY) { Id = id, Title = parsed.Title, StartLetter = parsed.StartLetter };
+            var d = new LevelDoc(parsed.ScreensX, parsed.ScreensY, parsed.ScreenW, parsed.ScreenH) { Id = id, Title = parsed.Title, StartLetter = parsed.StartLetter };
             foreach (var kv in parsed.Wires) d.Wires[kv.Key] = kv.Value;
             for (int y = 0; y < parsed.Height; y++)
             for (int x = 0; x < parsed.Width; x++)

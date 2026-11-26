@@ -64,6 +64,15 @@ namespace LetterPlatformer.Sim
                 string key = line.Substring(0, colon).Trim();
                 string value = line.Substring(colon + 1).Trim();
                 if (key == "title") level.Title = value;
+                else if (key == "screen")
+                {
+                    // screen: 32x18: this level's screens are 32 by 18 tiles (the default is 16x9).
+                    string[] wh = value.Split('x');
+                    if (wh.Length != 2 || !int.TryParse(wh[0], out int sw) || !int.TryParse(wh[1], out int sh) || sw < 4 || sh < 3)
+                        throw new LevelFormatException(id, i + 1, $"screen should look like '16x9', got '{value}'");
+                    level.ScreenW = sw;
+                    level.ScreenH = sh;
+                }
                 else if (key == "start")
                 {
                     if (value.Length != 1 || !LetterForms.IsFamily(char.ToLowerInvariant(value[0])))
@@ -120,9 +129,9 @@ namespace LetterPlatformer.Sim
                 if (rows[r].Length != width)
                     throw new LevelFormatException(id, firstGridLine + r + 1, $"row is {rows[r].Length} wide, expected {width}");
             int height = rows.Count;
-            if (requireWholeScreens && (width % LevelData.ScreenWidth != 0 || height % LevelData.ScreenHeight != 0))
+            if (requireWholeScreens && (width % level.ScreenW != 0 || height % level.ScreenH != 0))
                 throw new LevelFormatException(id, 0,
-                    $"grid is {width}x{height}; must be whole screens of {LevelData.ScreenWidth}x{LevelData.ScreenHeight}");
+                    $"grid is {width}x{height}; must be whole screens of {level.ScreenW}x{level.ScreenH}");
 
             level.Width = width;
             level.Height = height;

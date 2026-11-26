@@ -52,8 +52,14 @@ namespace LetterPlatformer.Sim
     /// </summary>
     public sealed class LevelData
     {
-        public const int ScreenWidth = 32;
-        public const int ScreenHeight = 18;
+        /// <summary>The default screen size, in tiles. A level can set its own (header <c>screen: 32x18</c>).</summary>
+        public const int ScreenWidth = 16;
+        public const int ScreenHeight = 9;
+        /// <summary>The first levels' big screens (twice the default each way): everything shows at half the size.</summary>
+        public const int BigScreenWidth = 32, BigScreenHeight = 18;
+
+        /// <summary>This level's screen size in tiles: the camera fits one screen, so smaller screens show everything bigger.</summary>
+        public int ScreenW = ScreenWidth, ScreenH = ScreenHeight;
 
         public string Id = "";
         public string Title = "";
@@ -73,8 +79,8 @@ namespace LetterPlatformer.Sim
         /// <summary>Cut-scenes, in file order (see <see cref="SceneDef"/>).</summary>
         public readonly List<SceneDef> Scenes = new List<SceneDef>();
 
-        public int ScreensX => Mathf.Max(1, Mathf.CeilToInt(Width / (float)ScreenWidth));
-        public int ScreensY => Mathf.Max(1, Mathf.CeilToInt(Height / (float)ScreenHeight));
+        public int ScreensX => Mathf.Max(1, Mathf.CeilToInt(Width / (float)ScreenW));
+        public int ScreensY => Mathf.Max(1, Mathf.CeilToInt(Height / (float)ScreenH));
 
         public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
         public TileType Get(int x, int y) => InBounds(x, y) ? Tiles[y * Width + x] : TileType.Empty;
@@ -82,10 +88,10 @@ namespace LetterPlatformer.Sim
 
         /// <summary>Centre of screen (sx, sy) in world units.</summary>
         public Vector2 ScreenCenter(int sx, int sy) =>
-            new Vector2((sx + 0.5f) * ScreenWidth, (sy + 0.5f) * ScreenHeight);
+            new Vector2((sx + 0.5f) * ScreenW, (sy + 0.5f) * ScreenH);
 
         public Vector2Int ScreenOf(Vector2 p) => new Vector2Int(
-            Mathf.Clamp(Mathf.FloorToInt(p.x / ScreenWidth), 0, ScreensX - 1),
-            Mathf.Clamp(Mathf.FloorToInt(p.y / ScreenHeight), 0, ScreensY - 1));
+            Mathf.Clamp(Mathf.FloorToInt(p.x / ScreenW), 0, ScreensX - 1),
+            Mathf.Clamp(Mathf.FloorToInt(p.y / ScreenH), 0, ScreensY - 1));
     }
 }

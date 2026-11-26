@@ -61,7 +61,7 @@ namespace LetterPlatformer.Tests
             var rows = new string[18];
             for (int i = 0; i < 18; i++) rows[i] = new string('.', 64);
             rows[17] = "*" + new string('.', 62) + ">";
-            LevelData l = LevelParser.Parse("wide", "---\n" + string.Join("\n", rows));
+            LevelData l = LevelParser.Parse("wide", "screen: 32x18\n---\n" + string.Join("\n", rows));
             Assert.That(l.ScreensX, Is.EqualTo(2));
             Assert.That(l.ScreenOf(new Vector2(10, 5)), Is.EqualTo(new Vector2Int(0, 0)));
             Assert.That(l.ScreenOf(new Vector2(40, 5)), Is.EqualTo(new Vector2Int(1, 0)));

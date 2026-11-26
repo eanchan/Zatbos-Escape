@@ -18,6 +18,7 @@ namespace LetterPlatformer.Game
         private Camera _camera;
         private Vector2Int _active;
         private int _cutFrames;
+        private Vector2Int _screen = new Vector2Int(LevelData.ScreenWidth, LevelData.ScreenHeight);
 
         public Vector2Int Active => _active;
         public Camera Camera => _camera;
@@ -54,6 +55,7 @@ namespace LetterPlatformer.Game
         {
             foreach (var c in _cams.Values) if (c != null) Destroy(c.gameObject);
             _cams.Clear();
+            _screen = new Vector2Int(level.ScreenW, level.ScreenH);
             LookAt(null);
             for (int sy = 0; sy < level.ScreensY; sy++)
             for (int sx = 0; sx < level.ScreensX; sx++)
@@ -117,7 +119,7 @@ namespace LetterPlatformer.Game
         private float OrthoSize()
         {
             float aspect = _camera != null && _camera.pixelHeight > 0 ? _camera.aspect : 16f / 9f;
-            return Mathf.Max(LevelData.ScreenHeight * 0.5f, LevelData.ScreenWidth * 0.5f / aspect);
+            return Mathf.Max(_screen.y * 0.5f, _screen.x * 0.5f / aspect);
         }
 
         private void LateUpdate()

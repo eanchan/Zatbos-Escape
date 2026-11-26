@@ -7,7 +7,7 @@ namespace LetterPlatformer.Tests
     {
         /// <summary>A small test level (not whole screens). Rows are top to bottom.</summary>
         public static World Make(string start, params string[] rows) =>
-            new World(LevelParser.Parse("test", $"start: {start}\n---\n" + string.Join("\n", rows), requireWholeScreens: false));
+            new World(LevelParser.Parse("test", $"start: {start}\nscreen: 32x18\n---\n" + string.Join("\n", rows), requireWholeScreens: false));
 
         public static World MakeStandard(string start, params string[] rows) => Make(start, rows);
 

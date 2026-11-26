@@ -26,7 +26,7 @@ namespace LetterPlatformer.Tests
         }
 
         private const string WithScenes =
-            "title: t\nstart: a\n" +
+            "title: t\nstart: a\nscreen: 32x18\n" +
             "scene hello: start\n  say a: where am I?\n  look 20 4.5\n  wait 1\n  back\n" +
             "scene drop: enter 10 1 3 4\n  card the drop\n  walk -2\n  jump\n" +
             "scene bye: exit\n  say well done\n---\n";
@@ -106,7 +106,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void TheUndoTimelineJumpsBothWays()
         {
-            LevelDoc d = LevelDoc.NewRoom("t");
+            LevelDoc d = LevelDoc.NewRoom("t", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             var h = new DocHistory();
             h.Reset(d);
             for (int i = 0; i < 4; i++) { d.Set(5 + i, 5, '#'); h.Commit(d, "wall " + i); }
@@ -126,7 +126,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void WiresAndNoteConditionsRoundTrip()
         {
-            string text = "title: t\nstart: a\nnote 4 3 after 2: tip over\nwire 1: 5 1, 9 1\n---\n" + Grid().Replace("#*...", "#*...").Remove(0, 0);
+            string text = "title: t\nstart: a\nscreen: 32x18\nnote 4 3 after 2: tip over\nwire 1: 5 1, 9 1\n---\n" + Grid().Replace("#*...", "#*...").Remove(0, 0);
             LevelDoc d = LevelDoc.FromText("t", text.Replace("---\n" + Grid(), "---\n" + PlateDoorGrid()));
             Assert.That(d.Notes[0].AfterShifts, Is.EqualTo(2));
             Assert.That(d.Wires[new Vector2Int(5, 1)], Is.EqualTo(1));
@@ -155,7 +155,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void ReplaceSwapsEveryMatchingCellInTheArea()
         {
-            LevelDoc d = LevelDoc.NewRoom("t");
+            LevelDoc d = LevelDoc.NewRoom("t", 1, 1, LevelData.BigScreenWidth, LevelData.BigScreenHeight);
             int n = d.Replace('#', '+', new RectInt(0, 0, 4, 18));
             Assert.That(n, Is.EqualTo(18 + 2 * 3));
             Assert.That(d.Get(0, 5), Is.EqualTo('+'));

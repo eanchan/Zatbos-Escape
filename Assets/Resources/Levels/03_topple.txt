@@ -1,5 +1,6 @@
 title: topple
 start: a
+screen: 32x18
 note 16 4: once A falls over, it stays down
 note 16 5: mostly over an edge, it falls off
 ---

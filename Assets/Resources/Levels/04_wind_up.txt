@@ -1,5 +1,6 @@
 title: wind up
 start: z
+screen: 32x18
 note 5 8: ↑ winds z up: squat and ready
 note 5 9: only a wound-up z fits under =
 note 22 8: SHIFT lets the spring go

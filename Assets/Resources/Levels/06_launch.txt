@@ -1,5 +1,6 @@
 title: launch
 start: z
+screen: 32x18
 note 8 5: what's above a spring gets fired upwards
 note 16 8: the plate up there opens the door
 ---

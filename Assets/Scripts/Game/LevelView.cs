@@ -62,6 +62,7 @@ namespace LetterPlatformer.Game
         private SpriteRenderer _playerBox;
         private TextMeshPro _playerGlyph;
         private ArtRig _playerArt;
+        private LetterForm _playerShownForm;
         private int _playerFacing = 1;
         private char _playerShownGlyph;
         private float _punch, _flash, _shake;
@@ -124,11 +125,11 @@ namespace LetterPlatformer.Game
             for (int i = 0; i < _shown.Length; i++) _shown[i] = (TileType)255;
             RefreshAllCells();
 
-            // Faint screen backdrops so the play field reads against the letterbox.
+            // The play field: plain white screens (crossword paper) against the letterbox.
             for (int sy = 0; sy < level.ScreensY; sy++)
             for (int sx = 0; sx < level.ScreensX; sx++)
                 Glyphs.Quad(_cellsRoot, "Backdrop", level.ScreenCenter(sx, sy),
-                    new Vector2(LevelData.ScreenWidth, LevelData.ScreenHeight), Palette.WithAlpha(Palette.Grid, 0.18f), _mat, -10);
+                    new Vector2(level.ScreenW, level.ScreenH), Palette.Field, _mat, -10);
 
             foreach (Crate c in World.Crates)
             {
@@ -147,7 +148,7 @@ namespace LetterPlatformer.Game
             _notes.Clear();
             foreach (LevelNote n in level.Notes)
             {
-                TextMeshPro t = Glyphs.Text(_cellsRoot, "Note", n.Text, n.Position, 0.75f, Palette.WithAlpha(Palette.Text, 0.75f), _font, 1);
+                TextMeshPro t = Glyphs.Text(_cellsRoot, "Note", n.Text, n.Position, 0.75f, Palette.WithAlpha(Palette.FieldText, 0.75f), _font, 1);
                 t.characterSpacing = 2f;
                 _notes.Add((t, n.AfterShifts));
             }
@@ -157,6 +158,7 @@ namespace LetterPlatformer.Game
             _playerBox = Glyphs.Quad(_player, "Box", Vector2.zero, Vector2.one, Color.white, _mat, 7);
             _playerGlyph = Glyphs.Text(_player, "Glyph", "a", Vector2.zero, 1f, Color.white, _font, 8);
             _playerArt = null;
+            _playerShownForm = null;
             _playerFacing = 1;
             _playerShownGlyph = '\0';
             _playerShownTilt = 0;
@@ -402,8 +404,9 @@ namespace LetterPlatformer.Game
             Player p = World.Player;
 
             // Player.
-            if (_playerShownGlyph != p.Form.Glyph || _playerShownTilt != p.Tilt)
+            if (_playerShownForm != p.Form || _playerShownTilt != p.Tilt)
             {
+                _playerShownForm = p.Form;
                 _playerShownGlyph = p.Form.Glyph;
                 _playerShownTilt = p.Tilt;
                 var size = new Vector2(p.Form.Width, p.Form.Height);
@@ -431,7 +434,7 @@ namespace LetterPlatformer.Game
                 // The artist's sprite, where there is one (upright only: lying down is A's, which has none yet).
                 if (_playerArt != null) Destroy(_playerArt.gameObject);
                 _playerArt = p.Tilt == 0 ? CharacterArt.Build(_player, CharacterArt.KeyFor(p.Form.Glyph), _mat, 6) : null;
-                if (_playerArt != null) _playerArt.Fit(new Vector2(0f, size.y * 0.5f), size, p.Form.Wound);
+                if (_playerArt != null) TileArt.FitLetter(_playerArt, p.Form);
                 _playerGlyph.gameObject.SetActive(_playerArt == null);
                 _playerBox.gameObject.SetActive(_playerArt == null);
             }
@@ -490,7 +493,7 @@ namespace LetterPlatformer.Game
                 _playerArt.SetColor(_flash > 0f ? Color.Lerp(Color.white, Palette.Danger, 0.7f) : Color.white);
                 if (p.VX > 0.5f) _playerFacing = 1;
                 else if (p.VX < -0.5f) _playerFacing = -1;
-                _playerArt.Look(_playerFacing, p.Grounded ? 0f : p.VY / 8f);
+                _playerArt.Look(_playerFacing, p.Grounded || p.InWater ? 0f : p.VY > 1f ? 1f : p.VY < -1f ? -1f : 0f);
             }
             _player.gameObject.SetActive(!World.Dead);
 

@@ -234,7 +234,7 @@ namespace LetterPlatformer.Game
             }
             Vector2Int start = Doc.FindStart() ?? Vector2Int.zero;
             EnterEdit(frameScreen: running != null ? running.Screen
-                : new Vector2Int(start.x / LevelData.ScreenWidth, start.y / LevelData.ScreenHeight));
+                : new Vector2Int(start.x / Doc.ScreenW, start.y / Doc.ScreenH));
         }
 
         private bool Load(LevelFiles.Entry e)
@@ -376,6 +376,16 @@ namespace LetterPlatformer.Game
             _selection = null;
             Changed($"resize to {Doc.ScreensX}x{Doc.ScreensY}");
             Say($"level is now {Doc.ScreensX} x {Doc.ScreensY} screens");
+        }
+
+        /// <summary>Switch between the default 16x9 screens and the first levels' big 32x18 ones.</summary>
+        public void SetScreenSize(int w, int h)
+        {
+            if (!Doc.SetScreenSize(w, h)) return;
+            _selection = null;
+            Changed($"screens {w}x{h}");
+            Say($"screens are now {w} x {h} tiles; the level is {Doc.ScreensX} x {Doc.ScreensY} screens");
+            FrameAll();
         }
 
         public void SetStartLetter(char c)
@@ -1242,7 +1252,7 @@ namespace LetterPlatformer.Game
         public void FrameScreen(Vector2Int s)
         {
             s = new Vector2Int(Mathf.Clamp(s.x, 0, Doc.ScreensX - 1), Mathf.Clamp(s.y, 0, Doc.ScreensY - 1));
-            Frame(new Rect(s.x * LevelData.ScreenWidth, s.y * LevelData.ScreenHeight, LevelData.ScreenWidth, LevelData.ScreenHeight));
+            Frame(new Rect(s.x * Doc.ScreenW, s.y * Doc.ScreenH, Doc.ScreenW, Doc.ScreenH));
         }
 
         public void FrameAll() => Frame(new Rect(0, 0, Doc.Width, Doc.Height));

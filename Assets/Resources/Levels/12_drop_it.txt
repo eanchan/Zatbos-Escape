@@ -1,5 +1,6 @@
 title: drop it
 start: a
+screen: 32x18
 note 12 8: a falling crate squashes a number
 note 12 9 after 1: shoot the crate down the hole
 ---

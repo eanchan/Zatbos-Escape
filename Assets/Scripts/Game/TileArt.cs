@@ -109,6 +109,15 @@ namespace LetterPlatformer.Game
             Glyphs.FitInk(g, new Vector2(s * 0.5f, s * 0.5f), new Vector2(s, s));
         }
 
+        /// <summary>Fit letter art to its form's box (origin = bottom centre). A wound-up form (z) is its letter's art
+        /// squashed down to the wound height, not a smaller copy.</summary>
+        public static void FitLetter(ArtRig art, LetterForm form)
+        {
+            LetterForm full = form.Wound ? LetterForms.Get(form.Glyph) ?? form : form;
+            var size = new Vector2(full.Width, full.Height);
+            art.Fit(new Vector2(0f, size.y * 0.5f), size, squashY: form.Height / full.Height);
+        }
+
         /// <summary>A letter's look (faint box + glyph filling it), as children of <paramref name="t"/> (origin = bottom centre).</summary>
         public static (SpriteRenderer box, TextMeshPro glyph) Letter(Transform t, LetterForm form, TMP_FontAsset font, Material mat,
             float alpha = 1f, int order = 7)
@@ -118,7 +127,7 @@ namespace LetterPlatformer.Game
             ArtRig art = CharacterArt.Build(t, CharacterArt.KeyFor(form.Glyph), mat, order);
             if (art != null)
             {
-                art.Fit(new Vector2(0f, size.y * 0.5f), size, form.Wound);
+                FitLetter(art, form);
                 art.SetColor(new Color(1f, 1f, 1f, alpha));
                 return (null, null);
             }

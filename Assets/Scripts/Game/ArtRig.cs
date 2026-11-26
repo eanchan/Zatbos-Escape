@@ -10,8 +10,6 @@ namespace LetterPlatformer.Game
     {
         /// <summary>Seconds per boil frame (two frames, back and forth).</summary>
         public const float BoilSeconds = 0.16f;
-        /// <summary>How far pupils move to look up or down, in art pixels.</summary>
-        private const float LookUpPixels = 1.5f;
         /// <summary>How fast the pupils slide across, in art pixels per second.</summary>
         private const float LookSpeed = 60f;
 
@@ -41,20 +39,20 @@ namespace LetterPlatformer.Game
             SetFrame(0);
         }
 
-        /// <summary>Scale and place the art so its body sits on the bottom of, and fills, a box (in the parent's space).
-        /// <paramref name="stretch"/> squashes it to the box's shape (a wound-up z) instead of keeping its proportions.</summary>
-        public void Fit(Vector2 boxCenter, Vector2 boxSize, bool stretch = false)
+        /// <summary>Scale and place the art so its body sits on the bottom of, and fills, a box (in the parent's space),
+        /// then squash it to <paramref name="squashY"/> of its height (a wound-up z), still standing on the bottom.</summary>
+        public void Fit(Vector2 boxCenter, Vector2 boxSize, float squashY = 1f)
         {
             Rect b = _set.Body;
-            float sy = boxSize.y / b.height, sx = boxSize.x / b.width;
-            if (!stretch) sx = sy = Mathf.Min(sy, sx * 1.25f);
+            float s = Mathf.Min(boxSize.y / b.height, boxSize.x / b.width * 1.25f);
+            float sx = s, sy = s * squashY;
             transform.localScale = new Vector3(sx, sy, 1f);
             transform.localRotation = Quaternion.identity;
             var bottom = new Vector2(boxCenter.x, boxCenter.y - boxSize.y * 0.5f);
             transform.localPosition = bottom - new Vector2(b.center.x * sx, b.yMin * sy);
         }
 
-        /// <summary>Face left (-1) or right (1, as drawn), glancing up or down by <paramref name="up"/> (-1..1). Only art
+        /// <summary>Face left (-1) or right (1, as drawn), looking up (1) or down (-1) as far as the eyes allow. Only art
         /// with pupils does anything.</summary>
         public void Look(int facing, float up)
         {
@@ -79,7 +77,7 @@ namespace LetterPlatformer.Game
             SetFrame((int)(Time.unscaledTime / BoilSeconds) & 1);
             if (_pupils == null) return;
             const float unit = CharacterArt.ArtPixel / 450f;
-            var target = new Vector2(_facing < 0 ? _set.LookLeft : 0f, _lookUp * LookUpPixels * unit);
+            var target = new Vector2(_facing < 0 ? _set.LookLeft : 0f, _lookUp > 0f ? _lookUp * _set.LookUp : _lookUp * _set.LookDown);
             _pupilsAt = Vector2.MoveTowards(_pupilsAt, target, LookSpeed * unit * Time.unscaledDeltaTime);
             // Snap to whole art pixels so the pupils stay on the pixel grid.
             _pupils.localPosition = new Vector3(Mathf.Round(_pupilsAt.x / unit) * unit, Mathf.Round(_pupilsAt.y / unit) * unit, 0f);

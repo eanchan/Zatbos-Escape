@@ -362,7 +362,7 @@ namespace LetterPlatformer.Game
         {
             _framedAll = !_framedAll;
             if (_framedAll) FrameAll();
-            else FrameScreen(new Vector2Int(Mathf.FloorToInt(_hoverWorld.x / LevelData.ScreenWidth), Mathf.FloorToInt(_hoverWorld.y / LevelData.ScreenHeight)));
+            else FrameScreen(new Vector2Int(Mathf.FloorToInt(_hoverWorld.x / Doc.ScreenW), Mathf.FloorToInt(_hoverWorld.y / Doc.ScreenH)));
         }
 
         // ---------------------------------------------------------------- selection and clipboard

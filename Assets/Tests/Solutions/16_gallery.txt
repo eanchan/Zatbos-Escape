@@ -1,0 +1,9 @@
+# gallery: become z, hop the 1, wait for the 8 to rise, walk under it to the exit.
+hold right
+until x > 5.9
+jump 0.3            # over the 1
+until x > 9.4
+hold none
+wait 0.8            # the 8 rises out of the way
+hold right
+until x > 13.3

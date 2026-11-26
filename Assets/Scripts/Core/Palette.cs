@@ -11,14 +11,18 @@ namespace LetterPlatformer.Core
         public static readonly Color Background = Hex(0x2B2D31);
         public static readonly Color Grid = Hex(0x45484F);
         public static readonly Color Wall = Hex(0x8A8F98);
+        /// <summary>The play field behind everything (white, like crossword paper), and text written on it.</summary>
+        public static readonly Color Field = Hex(0xFFFFFF);
+        public static readonly Color FieldText = Hex(0x4A4D55);
 
         // You. One colour per letter family so tests read at a glance.
-        public static readonly Color Player = Hex(0xF2F2F2);       // a
-        public static readonly Color PlayerUpper = Hex(0xFFFFFF);  // A
-        public static readonly Color PlayerO = Hex(0xB8E0A8);      // o
-        public static readonly Color PlayerOUpper = Hex(0xD6F0CC); // O
-        public static readonly Color PlayerZ = Hex(0xE8D49A);      // z
-        public static readonly Color PlayerZUpper = Hex(0xF4E6BE); // Z
+        // (Dark, to read on the white field. Letters with art ignore these.)
+        public static readonly Color Player = Hex(0x2E3A8C);       // a
+        public static readonly Color PlayerUpper = Hex(0x1F2A70);  // A
+        public static readonly Color PlayerO = Hex(0x3E8A3A);      // o
+        public static readonly Color PlayerOUpper = Hex(0x2C6E28); // O
+        public static readonly Color PlayerZ = Hex(0x2E3A8C);      // z
+        public static readonly Color PlayerZUpper = Hex(0x1F2A70); // Z
 
         // Level pieces.
         public static readonly Color Cracked = Hex(0x9C8670);

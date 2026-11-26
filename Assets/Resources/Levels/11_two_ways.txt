@@ -1,5 +1,6 @@
 title: two ways
 start: a
+screen: 32x18
 note 16 1: a or z?
 ---
 ################################
