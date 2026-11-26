@@ -1,0 +1,21 @@
+# two keys: as A, shoot the crate into the well: its plate opens the first door. Down the hole, become z, wind up
+# on the shift and fire the crate under the bridge up onto the second plate; through the second door to the exit.
+hold right
+until form A
+hold none
+wait 0.3
+frames 33 right
+hold none
+wait 1.0
+shift
+wait 1.5
+hold right
+until form z
+hold left
+until x < 8.6
+hold none
+wait 0.3
+shift
+wait 1.5
+hold left
+until x < 1.6

@@ -24,10 +24,12 @@ namespace LetterPlatformer.Sim
         /// <summary>How far A leans against something in the way (it can't fall that way).</summary>
         public const float LeanBlocked = 0.25f;
         /// <summary>How long a sprung Z stays up (settling down slowly) before it's z again.</summary>
-        public const float SpringHoldSeconds = 1.1f;
+        public const float SpringHoldSeconds = 0.45f;
         /// <summary>How far a shot knocks a crate (tiles), and how fast it slides.</summary>
         public const float CrateKnock = 2f;
         public const float CrateSlideSpeed = 8f;
+        /// <summary>Near the end of a slide its speed is the distance left times this (1/s), down to a crawl of the minimum.</summary>
+        public const float CrateSlideEase = 14f, CrateSlideMin = 2f;
         /// <summary>A charging number's speed (tiles/s) and how far it can see.</summary>
         public const float ChargerSpeed = 3.2f;
         public const float ChargerSight = 16f;

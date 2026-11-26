@@ -1,0 +1,30 @@
+# squish and launch: wound, wait under the hallway for the 7 and squish it against the roof; wind up again and fire
+# the crate under the gap up onto the plate; back over the step into the hallway, hop the gap, out the door.
+hold right
+until x > 3.0
+jump 0.4
+until x > 10.4
+hold none
+wait 3.3            # the 7 walks over
+shift               # its crates fire into the roof: squished
+wait 1.0
+hold right
+until x > 16.3
+hold left
+until x < 12.7
+hold none
+wait 0.2
+shift
+wait 1.2
+hold left
+until x < 5.7
+jump 0.3            # up onto the step
+wait 0.25
+hold none
+until grounded
+wait 0.1
+hold right
+jump 0.5            # up into the hallway
+until x > 12.6
+jump 0.2            # hop out of the gap the launched crate left
+until x > 21

@@ -59,6 +59,10 @@ namespace LetterPlatformer.Game
         private TileType[] _shown = Array.Empty<TileType>();
 
         private Transform _player;
+        /// <summary>Seconds to slide into the exit once the level's done (the complete screen waits 0.5 s).</summary>
+        private const float ExitSeconds = 0.35f;
+        private float _exitT = -1f;
+        private Vector2 _exitFrom, _exitTo;
         private SpriteRenderer _playerBox;
         private TextMeshPro _playerGlyph;
         private ArtRig _playerArt;
@@ -401,6 +405,23 @@ namespace LetterPlatformer.Game
             for (int i = 0; i < World.Hazards.Count; i++) _prevHazards[i] = new Vector2(World.Hazards[i].X, World.Hazards[i].Y);
         }
 
+        /// <summary>Bottom-centre of the exit cell nearest the player (a little up off its floor).</summary>
+        private Vector2 NearestExit(Vector2 center, Vector2 fallback)
+        {
+            int cx = Mathf.FloorToInt(center.x), cy = Mathf.FloorToInt(center.y);
+            float best = float.MaxValue;
+            Vector2 at = fallback;
+            for (int y = cy - 2; y <= cy + 2; y++)
+            for (int x = cx - 2; x <= cx + 2; x++)
+            {
+                if (World.Tile(x, y) != TileType.Exit) continue;
+                var c = new Vector2(x + 0.5f, y + 0.5f);
+                float d = (c - center).sqrMagnitude;
+                if (d < best) { best = d; at = new Vector2(x + 0.5f, y + 0.12f); }
+            }
+            return at;
+        }
+
         private void SnapInterpolation()
         {
             SavePrevious();
@@ -489,9 +510,25 @@ namespace LetterPlatformer.Game
                     shrinkY = Mathf.Lerp(1f, small.Height / p.Form.Height, settle);
                 }
             }
+            float inExit = 1f;
+            if (World.Completed)
+            {
+                // Through the door: slide into the exit's cell and shrink to fit inside it.
+                if (_exitT < 0f)
+                {
+                    _exitT = 0f;
+                    _exitFrom = pos;
+                    _exitTo = NearestExit(p.Center, pos);
+                }
+                _exitT += dt;
+                float k = Mathf.SmoothStep(0f, 1f, _exitT / ExitSeconds);
+                pos = Vector2.Lerp(_exitFrom, _exitTo, k);
+                inExit = Mathf.Lerp(1f, Mathf.Min(1f, 0.75f / Mathf.Max(p.BoxWidth, p.BoxHeight)), k);
+            }
+            else _exitT = -1f;
             _player.localPosition = pos;
             _player.localRotation = rot;
-            _player.localScale = new Vector3(stretchX / squash * shrinkX, squash * shrinkY, 1f);
+            _player.localScale = new Vector3(stretchX / squash * shrinkX * inExit, squash * shrinkY * inExit, 1f);
             UpdateSpringBar(p, pos);
             _flash = Mathf.MoveTowards(_flash, 0f, dt);
             Color c = _flash > 0f ? Palette.Danger : Palette.ForLetter(p.Form.Glyph);

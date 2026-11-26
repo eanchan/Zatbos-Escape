@@ -12,6 +12,8 @@ namespace LetterPlatformer.Sim
     {
         private const float FloatSpring = 8f;    // how fast a body eases to its resting height (1/s)
         private const float FloatMaxSpeed = 8f;
+        /// <summary>How far below the surface a floating crate's centre sits (its top shows 0.5 minus this).</summary>
+        public const float CrateSink = 0.35f;
         private const float FloatAccel = 80f;
 
         /// <summary>
@@ -33,7 +35,7 @@ namespace LetterPlatformer.Sim
                 int y = Tile(cx, wc) == TileType.Water ? wc : wy;
                 while (Tile(cx, y + 1) == TileType.Water) y++;
                 water = true;
-                return y + 1 - h * 0.5f - 0.1f; // centre just under the surface
+                return y + 1 - h * 0.5f - (self != null ? CrateSink : 0.1f); // centre under the surface (crates ride low)
             }
             int y0 = Mathf.FloorToInt(bottom - 0.05f), y1 = Mathf.FloorToInt(bottom + h - Eps);
             for (int y = y0; y <= y1; y++)

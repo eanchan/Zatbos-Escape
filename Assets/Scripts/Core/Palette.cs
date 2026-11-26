@@ -31,8 +31,9 @@ namespace LetterPlatformer.Core
         public static readonly Color Spring = Hex(0x7CC77C);
         public static readonly Color Updraft = Hex(0xA8D8F0);
         public static readonly Color Water = Hex(0x4A7FC0);
-        public static readonly Color Plate = Hex(0xD9C25A);
-        public static readonly Color Door = Hex(0xC0605A);
+        // Plates and the doors they open share a colour: unwired ones this amber, wired ones their channel's colour.
+        public static readonly Color Plate = Hex(0xD49A2A);
+        public static readonly Color Door = Plate;
         public static readonly Color Exit = Hex(0x7CC77C);
         public static readonly Color Station = Hex(0xB0B8C8);
 
@@ -65,7 +66,7 @@ namespace LetterPlatformer.Core
 
         private static readonly Color[] Channels =
         {
-            Hex(0xD9C25A), // 0: unwired (plates yellow, doors red as before)
+            Hex(0xD49A2A), // 0: unwired (plates and doors alike)
             Hex(0x5AB0E8), Hex(0xE88A5A), Hex(0x9AD95A), Hex(0xC07AE0), Hex(0x5AD9C0), Hex(0xE85A9A),
         };
 

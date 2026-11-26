@@ -42,7 +42,7 @@ namespace LetterPlatformer.Tests
             World w = Make("a", Pool);
             Seconds(w, 3f);
             Assert.That(Spread(() => w.Crates[0].Y, w, 2f), Is.LessThan(0.01f), "no bobbing");
-            Assert.That(w.Crates[0].Y + 0.5f, Is.EqualTo(4f - 0.1f).Within(0.02f), "centre just under the surface");
+            Assert.That(w.Crates[0].Y + 0.5f, Is.EqualTo(4f - World.CrateSink).Within(0.02f), "centre under the surface");
         }
 
         [Test]

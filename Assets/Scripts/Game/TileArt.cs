@@ -62,7 +62,7 @@ namespace LetterPlatformer.Game
                     built.Plate = Glyphs.Quad(tr, "Plate", new Vector2(center.x, y + 0.1f), new Vector2(0.9f, 0.2f), Palette.ForChannel(channel), mat, 1).transform;
                     break;
                 case TileType.Door:
-                    Color dc = channel == 0 ? Palette.Door : Palette.ForChannel(channel);
+                    Color dc = Palette.ForChannel(channel); // same colour as the plates that open it
                     Glyphs.Quad(tr, "Door", center, new Vector2(0.5f, 1f), Palette.WithAlpha(dc, doorsOpen ? 0.15f : 0.9f), mat, 1);
                     if (channel != 0) Glyphs.Quad(tr, "Wire", new Vector2(center.x, y + 0.05f), new Vector2(0.9f, 0.1f), Palette.ForChannel(channel), mat, 2);
                     break;

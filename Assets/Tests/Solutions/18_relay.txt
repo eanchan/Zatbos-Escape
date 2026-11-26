@@ -1,0 +1,40 @@
+# relay: shoot the crates into the canal; the 9 crosses the raft into the well and holds the first door open.
+# Down below, a second A knocks the crate off its pillar into the pool: pillar -> crate -> the ledge.
+hold right
+until form A
+hold none
+wait 0.3
+frames 33 right
+hold none
+wait 1.0
+shift
+wait 5
+hold right
+until x > 4.4
+jump 0.4
+until x > 19
+hold left
+until form A
+hold none
+wait 0.3
+frames 33 left
+hold none
+wait 0.9
+shift
+wait 1.5
+hold left
+until x < 14.4
+jump 0.4            # onto the pillar
+until x < 11.9
+hold none
+until grounded
+wait 0.2
+hold left
+jump 0.3            # onto the floating crate
+until x < 9.9
+hold none
+until grounded
+wait 0.3
+jump 0.5            # a full jump off the crate, up to the ledge
+hold left
+until x < 2.6

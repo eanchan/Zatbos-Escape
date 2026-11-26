@@ -604,12 +604,21 @@ namespace LetterPlatformer.Sim
                 bool sliding = c.SlideLeft > 0f;
                 if (sliding)
                 {
-                    float step = Mathf.Min(c.SlideLeft, CrateSlideSpeed * Dt) * c.SlideDir;
+                    // Full speed, easing out over the last stretch so it glides to a stop.
+                    float speed = Mathf.Clamp(c.SlideLeft * CrateSlideEase, CrateSlideMin, CrateSlideSpeed);
+                    float step = Mathf.Min(c.SlideLeft, speed * Dt) * c.SlideDir;
                     float slid = PushCrateX(c, step, 0);
                     c.SlideLeft = Mathf.Abs(slid) < Mathf.Abs(step) - 1e-5f ? 0f : c.SlideLeft - Mathf.Abs(step);
                 }
                 // Water and updrafts hold a crate steady (a heavy letter on it sinks it); otherwise it falls.
                 float? rest = c.VY > SpringLaunch * 0.5f ? null : FloatTarget(c.X + 0.5f, c.Y, 1f, c);
+                if (!sliding && rest != null)
+                {
+                    // A floating crate left a hair off the grid (pushed along by a slide that ended as it dropped in)
+                    // lines up, so the next one doesn't hang on its corner.
+                    float off = Mathf.Round(c.X) - c.X;
+                    if (Mathf.Abs(off) > 1e-5f && Mathf.Abs(off) < 0.05f) PushCrateX(c, off, 0);
+                }
                 bool weighed = HeavyStandingOn(c);
                 if (rest != null && !weighed && c.Y <= rest.Value + 0.05f) c.VY = FloatVelocity(c.VY, rest.Value - c.Y);
                 else c.VY = Mathf.Max(c.VY - 40f * Dt, rest != null && weighed ? -3f : -20f);
