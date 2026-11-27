@@ -1,0 +1,12 @@
+# two jobs: become T on the ledge and glide over the spikes to the b station: T becomes B (stations keep your case).
+# B punches out the guard in the tunnel (back to b), and b jumps up to the exit.
+hold right
+until form T
+hold none
+wait 0.2
+hold right
+jump 5
+until form B
+until form b
+until x > 21.4
+jump 0.4

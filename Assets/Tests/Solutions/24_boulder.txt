@@ -1,0 +1,13 @@
+# boulder: become O, roll right (over the holes, through the 1s and the cracked wall) to the end; shift back and hop up.
+hold right
+until form O
+hold none
+wait 0.2
+hold right
+wait 0.1
+hold none
+wait 2.5
+shift
+wait 0.2
+hold right
+jump 0.4

@@ -1,0 +1,9 @@
+# brawn: grow on the shift, punch out the 1 (back to b), jump up to the exit.
+hold right
+until form B
+hold none
+wait 0.2
+hold right
+until form b
+until x > 13.4
+jump 0.4

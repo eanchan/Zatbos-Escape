@@ -73,7 +73,7 @@ namespace LetterPlatformer.Sim
 
             // b / B: brawn. B walks, hops, pushes crates and holds plates; it can knock out one number, which shrinks it
             // back to b.
-            Add(new LetterForm { Glyph = 'b', Width = 0.7f, Height = 0.75f, MoveSpeed = 7f, JumpHeight = 3.2f });
+            Add(new LetterForm { Glyph = 'b', Width = 0.7f, Height = 0.95f, MoveSpeed = 7f, JumpHeight = 3.2f });
             Add(new LetterForm
             {
                 Glyph = 'B', Width = 1.3f, Height = 1.6f, MoveSpeed = 5f, JumpHeight = 1.5f, Heavy = true, Smash = true,
@@ -81,7 +81,7 @@ namespace LetterPlatformer.Sim
             });
 
             // t / T: a glider. T's arms catch the air: hold jump while falling to drift down slowly.
-            Add(new LetterForm { Glyph = 't', Width = 0.6f, Height = 0.8f, MoveSpeed = 7f, JumpHeight = 3.3f });
+            Add(new LetterForm { Glyph = 't', Width = 0.6f, Height = 0.9f, MoveSpeed = 7f, JumpHeight = 3.3f });
             Add(new LetterForm { Glyph = 'T', Width = 1.4f, Height = 1.5f, MoveSpeed = 5.5f, JumpHeight = 2.0f, Glide = true });
 
             // o / O: a boulder. O can't jump or steer: one press of a direction rolls it until something stops it

@@ -1,0 +1,18 @@
+# two chargers: as b climb to the middle ledge; the top 9 sees you, charges and falls in the pit. Jump the pit,
+# grow on the shift, drop down as B: the bottom 9 charges and B punches it out (back to b). Walk out.
+hold right
+until x > 3
+jump 0.4
+until grounded
+wait 0.1
+jump 0.4
+until x > 6
+hold none
+wait 2.5
+hold right
+jump 0.4
+until form B
+hold none
+wait 0.2
+hold right
+until form b

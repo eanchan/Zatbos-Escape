@@ -279,7 +279,7 @@ namespace LetterPlatformer.Sim
                     if (h.Crate != null && f.Heavy)
                     {
                         float pushed = PushCrateX(h.Crate, dx - movedX, 0);
-                        if (Mathf.Abs(pushed) > 1e-5f) { retry = true; pushing = true; }
+                        if (Mathf.Abs(pushed) > 1e-5f) { retry = true; pushing = true; CrateCrush(h.Crate); }
                     }
                     else if (h.Crate == null && f.SideSmash && Mathf.Abs(p.VX) > BreakSpeed - 1f && Tile(h.X, h.Y) == TileType.Cracked)
                     {

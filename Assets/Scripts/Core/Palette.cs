@@ -23,6 +23,10 @@ namespace LetterPlatformer.Core
         public static readonly Color PlayerOUpper = Hex(0x2C6E28); // O
         public static readonly Color PlayerZ = Hex(0x2E3A8C);      // z
         public static readonly Color PlayerZUpper = Hex(0x1F2A70); // Z
+        public static readonly Color PlayerB = Hex(0x8C2E5A);      // b
+        public static readonly Color PlayerBUpper = Hex(0x701F45); // B
+        public static readonly Color PlayerT = Hex(0x1F6E78);      // t
+        public static readonly Color PlayerTUpper = Hex(0x14555E); // T
 
         // Level pieces.
         public static readonly Color Cracked = Hex(0x9C8670);
@@ -61,7 +65,11 @@ namespace LetterPlatformer.Core
             'O' => PlayerOUpper,
             'z' => PlayerZ,
             'Z' => PlayerZUpper,
-            _ => Text,
+            'b' => PlayerB,
+            'B' => PlayerBUpper,
+            't' => PlayerT,
+            'T' => PlayerTUpper,
+            _ => FieldText,
         };
 
         private static readonly Color[] Channels =

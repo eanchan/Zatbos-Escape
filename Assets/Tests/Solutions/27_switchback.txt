@@ -1,0 +1,35 @@
+# switchback: O rolls right along floor 1 (two 1s and a cracked wall), shrink, climb, O rolls left along floor 2,
+# shrink, climb, walk to the exit over the last 1.
+hold right
+until form O
+hold none
+wait 0.2
+hold right
+wait 0.1
+hold none
+until x > 21
+wait 0.3
+shift
+wait 0.2
+hold right
+jump 0.4
+wait 0.5
+hold left
+jump 0.4
+until form O
+hold none
+wait 0.2
+hold left
+wait 0.1
+hold none
+until x < 3
+wait 0.3
+shift
+wait 0.2
+hold left
+jump 0.4
+wait 0.5
+hold right
+jump 0.4
+until x > 10.5
+jump 0.4

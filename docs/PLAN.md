@@ -40,8 +40,16 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 - **Plates and doors are wired**: `wire N: x y, ...` in the level header; a door opens while every plate on its wire is
   pressed. Unwired ones form one group (all unwired plates open all unwired doors).
 - **Notes** can wait: `note x y after 2: text` only appears once you've collected 2 shifts.
-- o/O (roller / heavy roller) still exist in the game code and tests, but are hidden from the editor until they get
-  shift rules (`LevelEditor.HiddenFamilies`). l/L are gone.
+- **b/B is brawn.** A shift grows b into B: heavy (walks, hops ~1.5, pushes crates, holds plates, breaks `+` landing
+  hard, sinks). Touching a number knocks it out instead of killing you, but only once: it shrinks back into b. In a
+  2-tall tunnel little b can't hop a number, so every punch counts. A crate B (or O) shoves into a number squashes it.
+- **t/T glides.** A shift grows t into T (light, wide, hops 2). Hold jump while falling and it drifts down at 1.5
+  tiles/s (about 3.7 across per tile down). Light, so updrafts hold it up and it can jump off one.
+- **o/O is a boulder.** A shift grows o into O (heavy, no jump). One press of ← / → rolls it that way until something
+  stops it (wall, closed door, a crate that won't move); keys do nothing mid-roll. Rolling, it flattens numbers,
+  bursts `+` walls, shoves crates and rolls over one-tile gaps (it drops into wider ones and keeps rolling). Standing
+  still, a number still kills it. **Shift** shrinks it back to o where it is.
+- Stations keep your case, so one shift can do two jobs (T glides onto a `b` station and becomes B). l/L are gone.
 - Code: `Sim/WorldTurret.cs`; tests `Tests/EditMode/StandardRulesTests.cs`.
 
 | # | Level | Teaches |
@@ -60,6 +68,19 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 13 | lure | a `9` in a low hall: let it see you across a pit and it runs in |
 | 14 | ferry | crates hide you from a `9`; shoot them into the canal as a raft; it crosses into a plate well and holds the door |
 | 15 | roller well | shoot a `0`'s cracked wall; it rolls out into a plate well; the door opens |
+| 16 | gallery | (showcase of the art) |
+| 17 | two keys | two wires: a shot crate into a well, then z fires a crate up onto the other plate |
+| 18 | relay | ferry a 9 into a plate well; then knock a crate into the pool as a step |
+| 19 | squish and launch | two wind-ups: squish the 7 on the roof, then fire a crate onto the plate |
+| 20 | brawn | B punches the tunnel's 1 and is b again; only b can jump up to the exit |
+| 21 | battering ram | B shoves the crate through the first 1 into a well and saves its punch for the second |
+| 22 | glide | T jumps off the ledge and glides over a pit of spikes |
+| 23 | updraft | the updraft lifts t into the shift; T hovers, then glides |
+| 24 | boulder | O rolls over holes, through 1s and a cracked wall; shift back to o and climb |
+| 25 | stopper | hop the crate, grow, roll back: O shoves it onto the plate by the wall |
+| 26 | two jobs | one shift: T glides the spikes onto a `b` station, becomes B, punches the guard |
+| 27 | switchback | two shifts: roll right, climb, roll left, climb |
+| 28 | two chargers | lure the top 9 into a pit as b; grow and let the bottom 9 charge into B's punch |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
 
@@ -96,7 +117,7 @@ Legend rule: **symbols = terrain, letters = swap stations, digits = hazards.** U
 | `^` | updraft (light letters) | `~` | water |
 | `-` | pressure plate | `\|` | door (open while every plate on its wire is pressed) |
 | `*` | start | `>` | exit |
-| `a` `o` `z` | swap station | `0`–`9` | hazard (`9` charges) |
+| `a` `z` `b` `t` `o` | swap station | `0`–`9` | hazard (`9` charges) |
 | `!` | shift pickup (↑) | `=` | low ceiling (0.4 gap: wound z only) |
 
 Levels are made in the in-game **level editor** (`docs/LEVEL_EDITOR.md`): paint, Tab to test, pause/edit/resume

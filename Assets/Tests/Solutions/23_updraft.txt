@@ -1,0 +1,8 @@
+# updraft: walk into the updraft, it lifts you into the shift; as T hover, then jump off and glide to the ledge.
+hold right
+wait 0.2
+hold none
+until form T
+wait 0.6
+hold right
+jump 4

@@ -41,7 +41,7 @@ namespace LetterPlatformer.Sim
             Add('>', "exit", "finish the level", Category.Terrain);
             Add('*', "start", "where the player starts (one per level)", Category.Thing);
             Add('!', "shift", "collect it: a, b, t or o grows into A, B, T or O right on this spot (mid-air it drops straight down); z winds up into a spring", Category.Thing);
-            Add('&', "crate", "falls, floats, heavy letters push it, growing lifts it; squashes a number it lands on", Category.Thing);
+            Add('&', "crate", "falls, floats, heavy letters push it, growing lifts it; squashes a number it lands on or is shoved into", Category.Thing);
             foreach (char f in LetterForms.Families)
                 Add(f, $"{f} station", $"become {f} (keeps your case: {char.ToUpperInvariant(f)} becomes {char.ToUpperInvariant(f)})", Category.Station);
             Add('1', "spike", "a number that stays put (any of 1-6)", Category.Hazard);

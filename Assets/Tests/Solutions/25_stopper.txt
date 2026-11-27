@@ -1,0 +1,14 @@
+# stopper: hop over the crate, become O, roll left: it shoves the crate onto the plate by the wall; shift back, walk out.
+hold right
+until x > 6
+jump 0.3
+until form O
+hold none
+wait 0.2
+hold left
+wait 0.1
+hold none
+wait 2.5
+shift
+wait 0.2
+hold right

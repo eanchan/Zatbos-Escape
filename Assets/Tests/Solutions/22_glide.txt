@@ -1,0 +1,7 @@
+# glide: become T on the ledge, jump off and hold jump all the way across the spikes.
+hold right
+until form T
+hold none
+wait 0.2
+hold right
+jump 4
