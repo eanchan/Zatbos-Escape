@@ -81,6 +81,7 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 26 | two jobs | one shift: T glides the spikes onto a `b` station, becomes B, punches the guard |
 | 27 | switchback | two shifts: roll right, climb, roll left, climb |
 | 28 | two chargers | lure the top 9 into a pit as b; grow and let the bottom 9 charge into B's punch |
+| 29 | alphabet soup | (32x18) every letter shifts once, up three floors: A shoots, z squeezes and bursts, B punches, O rolls, T glides |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
 

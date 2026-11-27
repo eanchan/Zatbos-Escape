@@ -1,0 +1,67 @@
+# alphabet soup: every letter shifts once.
+# a: grow, tip right, shoot the crack at the wall's foot (back to a), crawl through.
+hold right
+until form A
+hold none
+wait 0.3
+frames 33 right
+hold none
+wait 0.9
+shift
+wait 0.3
+# z: the station, wind up on the shift, slide under the low ceiling, let go under the cracks.
+hold right
+until x > 16.9
+hold none
+wait 0.3
+shift
+wait 0.7
+# z: up through the burst ceiling, along, up the step, onto floor 2.
+jump 0.4
+wait 0.25
+hold right
+until x > 29.5
+jump 0.4
+wait 0.6
+hold left
+jump 0.4
+# b: the station, grow, punch the tunnel's 1 (back to b).
+until form B
+hold none
+wait 0.2
+hold left
+until form b
+# o: the station, grow, roll left through the 1s and the cracked wall to the step; shrink.
+until form O
+hold none
+wait 0.2
+hold left
+wait 0.1
+hold none
+until x < 3
+wait 0.3
+shift
+wait 0.2
+# up the steps to floor 3: rise clear of each step before drifting onto it.
+hold left
+jump 0.4
+wait 0.3
+until grounded
+hold none
+wait 0.1
+jump 0.4
+wait 0.22
+hold right
+wait 0.1
+until grounded
+hold none
+wait 0.1
+jump 0.4
+wait 0.22
+hold right
+# t: the station, grow, glide over the spikes.
+until form T
+hold none
+wait 0.2
+hold right
+jump 5
