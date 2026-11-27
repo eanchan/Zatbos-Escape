@@ -164,6 +164,7 @@ namespace LetterPlatformer.Sim
             {
                 if (turret && Mathf.Abs(p.Lean) < 0.05f) Fire();
                 else if (p.Form.Wound) Release();
+                else if (p.Form.Rolls) Unroll();
                 else Emit(SimEventType.ShiftBlocked, p.Center);
             }
             if (IsTurret(p.Form) && p.TipDir == 0 && p.Tilt == 0) UpdateLean(p.HeldThroughGrow ? 0f : move);
@@ -179,6 +180,13 @@ namespace LetterPlatformer.Sim
             LetterForm f = p.Form;
             bool heavyWater = p.InWater && f.Heavy;
             bool lightWater = p.InWater && !f.Heavy;
+            if (f.Rolls)
+            {
+                // O: a press sets it rolling; after that the keys do nothing until it stops.
+                if (p.RollDir == 0 && p.Grounded && Mathf.Abs(move) > 0.5f && !p.HeldThroughGrow) p.RollDir = move > 0f ? 1 : -1;
+                move = 0f;
+                p.JumpBuffer = 0f;
+            }
 
             // Horizontal intent.
             if (p.ControlLock > 0f)
@@ -201,6 +209,8 @@ namespace LetterPlatformer.Sim
             {
                 p.VX = Mathf.MoveTowards(p.VX, 0f, (p.Grounded ? f.GroundFriction : f.AirFriction) * Dt);
             }
+
+            if (f.Rolls) p.VX = p.RollDir * f.RollSpeed * (heavyWater ? 0.6f : 1f);
 
             // Jumps.
             int wall = f.WallJump && !p.Grounded ? TouchingWall() : 0;
@@ -252,6 +262,7 @@ namespace LetterPlatformer.Sim
             float maxFall = heavyWater ? 4f : floating ? FloatMaxSpeed * 2f : f.MaxFall;
             if (wall != 0 && Mathf.Sign(move) == wall && p.VY < -3f) p.VY = -3f;
             p.VY = Mathf.Max(p.VY, -maxFall);
+            if (f.Glide && input.JumpHeld && !floating) p.VY = Mathf.Max(p.VY, -f.GlideFall);
 
             var ctx = new MoveCtx { IsPlayer = true, DropThrough = input.Down };
 
@@ -285,6 +296,12 @@ namespace LetterPlatformer.Sim
                         Emit(SimEventType.Bounce, p.Center, Mathf.Abs(p.VX));
                     }
                     else if (!pushing) p.VX = 0f;
+                    if (f.Rolls && !pushing && p.RollDir != 0)
+                    {
+                        p.RollDir = 0;
+                        p.VX = 0f;
+                        Emit(SimEventType.Bump, p.Center);
+                    }
                 }
             }
             p.Pushing = pushing;
@@ -418,9 +435,40 @@ namespace LetterPlatformer.Sim
         private void CheckHazardContact()
         {
             if (Invulnerable) return;
-            Box pb = Player.Box.Shrink(0.08f);
+            Player p = Player;
+            Box pb = p.Box.Shrink(0.08f);
             foreach (Hazard h in Hazards)
-                if (pb.Overlaps(h.Box.Shrink(0.08f), 0f)) { Die(); return; }
+            {
+                if (h.Y < -50f || !pb.Overlaps(h.Box.Shrink(0.08f), 0f)) continue;
+                if (p.Form.Rolls && p.RollDir != 0)
+                {
+                    KnockOut(h); // a rolling O flattens numbers and rolls on
+                    continue;
+                }
+                if (p.Form.Smash)
+                {
+                    // B punches it out, and the effort shrinks it back to b.
+                    KnockOut(h);
+                    TryChangeForm(LetterForms.Get(char.ToLowerInvariant(p.Form.Glyph)), true);
+                    Emit(SimEventType.Smash, p.Center, h.Digit);
+                    return;
+                }
+                Die();
+                return;
+            }
+        }
+
+        private void KnockOut(Hazard h)
+        {
+            Emit(SimEventType.HazardKilled, new Vector2(h.X + Hazard.Size * 0.5f, h.Y + Hazard.Size * 0.5f), h.Digit);
+            h.X = h.Y = -100f;
+        }
+
+        /// <summary>Shift as O: shrink back to o right where it is (stopping the roll).</summary>
+        private void Unroll()
+        {
+            Player p = Player;
+            if (TryChangeForm(LetterForms.Get(char.ToLowerInvariant(p.Form.Glyph)), true)) p.VX = 0f;
         }
 
         private void TrackScreen()
@@ -483,6 +531,7 @@ namespace LetterPlatformer.Sim
                     bool grew = target.Width * target.Height > p.Form.Width * p.Form.Height;
                     p.Form = target;
                     p.Tilt = 0;
+                    p.RollDir = 0;
                     p.X += dx;
                     p.Y -= drop;
                     if (isShift) Emit(SimEventType.Shift, p.Center, grew ? 1f : -1f);
@@ -807,7 +856,7 @@ namespace LetterPlatformer.Sim
             }
             Player p = Player;
             p.X = s.PlayerX; p.Y = s.PlayerY; p.Form = s.Form; p.Tilt = s.Tilt;
-            p.TipDir = 0; p.TipTime = 0f; p.Lean = 0f;
+            p.TipDir = 0; p.TipTime = 0f; p.Lean = 0f; p.RollDir = 0;
             p.SpringHold = s.SpringHold;
             Shots.Clear();
             p.VX = p.VY = 0f;

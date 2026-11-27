@@ -171,7 +171,7 @@ namespace LetterPlatformer.Tests
         [Test]
         public void HeavyLandingHardBreaksCrackedFloorButStandingDoesNot()
         {
-            World w = Make("O", CrackedFloor);
+            World w = Make("B", CrackedFloor);
             Seconds(w, 1f);
             Assert.That(w.Tile(4, 2), Is.EqualTo(TileType.Cracked), "standing is fine");
             w.Step(new PlayerInput { JumpPressed = true, JumpHeld = true });
@@ -315,20 +315,20 @@ namespace LetterPlatformer.Tests
         [Test]
         public void DyingRestoresBrokenTilesAndCrates()
         {
-            World w = Make("O",
+            World w = Make("B",
                 "#>........#",
                 "#.........#",
                 "#....*....#",
                 "#+++++++++#",
-                "#111111111#",
-                "###########");
+                "#.........#",
+                "#.........#");
             Settle(w);
             w.Step(new PlayerInput { JumpPressed = true, JumpHeld = true });
             Seconds(w, 1f, new PlayerInput { JumpHeld = true });
             Assert.That(w.Deaths, Is.EqualTo(1));
             Seconds(w, World.DeathFreeze + 0.1f);
             Assert.That(w.Tile(5, 2), Is.EqualTo(TileType.Cracked));
-            Assert.That(w.Player.Form.Glyph, Is.EqualTo('O'));
+            Assert.That(w.Player.Form.Glyph, Is.EqualTo('B'));
         }
 
         [Test]
@@ -383,30 +383,6 @@ namespace LetterPlatformer.Tests
             World big = Make("O", map);
             Seconds(big, 3f, Right);
             Assert.That(big.Player.Form.Glyph, Is.EqualTo('A'), "O through the a station is A: the case is kept");
-        }
-
-        [Test]
-        public void SmallOBouncesAfterAFallUnlessHoldingDown()
-        {
-            string[] map =
-            {
-                "#>.......#",
-                "#...*....#",
-                "#........#",
-                "#........#",
-                "#........#",
-                "#........#",
-                "#........#",
-                "##########",
-            };
-            World w = Make("o", map);
-            Seconds(w, 1f);
-            Assert.That(w.DrainEvents().Any(e => e.Type == SimEventType.Bounce));
-
-            World held = Make("o", map);
-            Seconds(held, 1f, new PlayerInput { Down = true });
-            Assert.That(held.DrainEvents().Any(e => e.Type == SimEventType.Bounce), Is.False);
-            Assert.That(held.Player.Grounded);
         }
 
         [Test]

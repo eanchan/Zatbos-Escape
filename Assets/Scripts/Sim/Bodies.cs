@@ -44,6 +44,8 @@ namespace LetterPlatformer.Sim
         public float TipTime;
         /// <summary>Just sprung (Z): seconds until it deflates back into z.</summary>
         public float SpringHold;
+        /// <summary>O rolling: -1 / +1, or 0 at rest.</summary>
+        public int RollDir;
         internal float Coyote, JumpBuffer, ControlLock;
         internal bool CanCut;
         internal float LastMove;
@@ -145,6 +147,8 @@ namespace LetterPlatformer.Sim
         SpringWound,
         /// <summary>The spring snapped: z became Z.</summary>
         Sprung,
+        /// <summary>B knocked a number out (and shrank).</summary>
+        Smash,
     }
 
     public struct SimEvent

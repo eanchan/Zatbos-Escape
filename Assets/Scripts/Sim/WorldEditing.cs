@@ -79,6 +79,7 @@ namespace LetterPlatformer.Sim
             p.Lean = 0f;
             p.HeldThroughGrow = false;
             p.SpringHold = 0f;
+            p.RollDir = 0;
             Dead = false;
             Completed = false;
             Screen = Level.ScreenOf(p.Center);
@@ -116,6 +117,7 @@ namespace LetterPlatformer.Sim
             p.Coyote = s.Coyote; p.JumpBuffer = s.JumpBuffer; p.ControlLock = s.ControlLock; p.CanCut = s.CanCut;
             p.LastMove = s.LastMove;
             p.TipDir = s.TipDir; p.TipTime = s.TipTime; p.Lean = s.Lean; p.HeldThroughGrow = s.HeldThroughGrow;
+            p.RollDir = s.RollDir;
             Shifts = src.Shifts;
             Deaths = src.Deaths;
             Elapsed = src.Elapsed;

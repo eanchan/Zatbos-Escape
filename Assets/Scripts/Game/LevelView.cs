@@ -381,6 +381,9 @@ namespace LetterPlatformer.Game
                 case SimEventType.ShotHit:
                     Debris.Burst(_fxRoot, e.Position, Palette.Accent, 4, 4f, _mat);
                     break;
+                case SimEventType.Smash:
+                    Shake(0.6f);
+                    break;
                 case SimEventType.HazardKilled:
                     AudioService.Play(SfxId.Break, 0.8f);
                     Debris.Burst(_fxRoot, e.Position, Palette.ForDigit((int)e.Value - '0'), 10, 7f, _mat);

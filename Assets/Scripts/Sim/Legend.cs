@@ -30,7 +30,7 @@ namespace LetterPlatformer.Sim
         {
             Add('.', "empty", "nothing", Category.Terrain);
             Add('#', "solid", "wall / floor", Category.Terrain);
-            Add('+', "cracked", "breaks when a shot hits it, a heavy letter lands on it or grows into it, or O rolls into it fast", Category.Terrain);
+            Add('+', "cracked", "breaks when a shot hits it, a heavy letter lands on it or grows into it, or a rolling O hits it", Category.Terrain);
             Add('=', "low ceiling", "solid except a thin gap at the bottom: only a wound-up z fits under it", Category.Terrain);
             Add('_', "bridge", "one-way: stand on it from above, hold down to drop", Category.Terrain);
             Add('"', "spring", "launches light letters ~6.5 tiles up", Category.Terrain);
@@ -40,7 +40,7 @@ namespace LetterPlatformer.Sim
             Add('|', "door", "open while every plate is pressed", Category.Terrain);
             Add('>', "exit", "finish the level", Category.Terrain);
             Add('*', "start", "where the player starts (one per level)", Category.Thing);
-            Add('!', "shift", "collect it: a becomes A right on this spot (mid-air it drops straight down); z winds up into a spring", Category.Thing);
+            Add('!', "shift", "collect it: a, b, t or o grows into A, B, T or O right on this spot (mid-air it drops straight down); z winds up into a spring", Category.Thing);
             Add('&', "crate", "falls, floats, heavy letters push it, growing lifts it; squashes a number it lands on", Category.Thing);
             foreach (char f in LetterForms.Families)
                 Add(f, $"{f} station", $"become {f} (keeps your case: {char.ToUpperInvariant(f)} becomes {char.ToUpperInvariant(f)})", Category.Station);

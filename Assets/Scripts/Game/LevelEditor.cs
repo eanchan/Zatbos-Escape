@@ -39,7 +39,7 @@ namespace LetterPlatformer.Game
         private static List<char> _testForms;
 
         /// <summary>Letters kept in the game but not offered in the editor for now (o/O: no shift rules designed yet).</summary>
-        public static readonly char[] HiddenFamilies = { 'o' };
+        public static readonly char[] HiddenFamilies = { };
 
         /// <summary>The letter families the editor offers (start as, test as, swap stations).</summary>
         public static IEnumerable<char> EditorFamilies
