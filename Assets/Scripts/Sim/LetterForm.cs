@@ -28,7 +28,8 @@ namespace LetterPlatformer.Sim
         public bool SideSmash;
         /// <summary>Knocks out the first number it touches instead of dying, and shrinks back to lowercase doing it (B).</summary>
         public bool Smash;
-        /// <summary>Holding jump while falling glides: it falls no faster than <see cref="GlideFall"/> (T).</summary>
+        /// <summary>Holding jump while falling glides: it falls no faster than <see cref="GlideFall"/> (T). Landing
+        /// shrinks it back to lowercase: a T made on the ground gets one jump.</summary>
         public bool Glide;
         public float GlideFall = 1.5f;
         /// <summary>One press of ← / → sets it rolling that way, and it rolls on until something stops it; no jumping,

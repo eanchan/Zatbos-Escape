@@ -45,6 +45,7 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
   2-tall tunnel little b can't hop a number, so every punch counts. A crate B (or O) shoves into a number squashes it.
 - **t/T glides.** A shift grows t into T (light, wide, hops 2). Hold jump while falling and it drifts down at 1.5
   tiles/s (about 3.7 across per tile down). Light, so updrafts hold it up and it can jump off one.
+  Landing shrinks T back into t: a T grown on the ground gets one jump, one grown in the air glides once.
 - **o/O is a boulder.** A shift grows o into O (heavy, no jump). One press of ← / → rolls it that way until something
   stops it (wall, closed door, a crate that won't move); keys do nothing mid-roll. Rolling, it flattens numbers,
   bursts `+` walls, shoves crates and rolls over one-tile gaps (it drops into wider ones and keeps rolling). Standing

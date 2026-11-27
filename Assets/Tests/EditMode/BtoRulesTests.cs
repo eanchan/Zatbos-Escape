@@ -90,6 +90,29 @@ namespace LetterPlatformer.Tests
         }
 
         [Test]
+        public void TGetsOneJumpThenLandsAsLittleT()
+        {
+            World w = Make("t",
+                "############",
+                "#..........#",
+                "#..........#",
+                "#..........#",
+                "#*.!......>#",
+                "############");
+            while (w.Player.Form.Glyph != 'T' && w.StepCount < 120) w.Step(Right);
+            Assert.That(w.Player.Form.Glyph, Is.EqualTo('T'));
+            Seconds(w, 0.3f);
+            Assert.That(w.Player.Form.Glyph, Is.EqualTo('T'), "standing still keeps T");
+            w.Step(new PlayerInput { JumpPressed = true, JumpHeld = true });
+            Seconds(w, 0.2f, new PlayerInput { JumpHeld = true });
+            Assert.That(w.Player.Grounded, Is.False);
+            Assert.That(w.Player.Form.Glyph, Is.EqualTo('T'), "still T in the air");
+            Seconds(w, 2f);
+            Assert.That(w.Player.Grounded, Is.True);
+            Assert.That(w.Player.Form.Glyph, Is.EqualTo('t'), "landing shrinks it");
+        }
+
+        [Test]
         public void ORollsUntilAWallAndIgnoresTheKeysOnTheWay()
         {
             World w = Make("O",

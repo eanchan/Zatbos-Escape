@@ -338,7 +338,11 @@ namespace LetterPlatformer.Sim
                     {
                         p.VY = 0f;
                         p.Grounded = true;
-                        if (!wasGrounded) Emit(SimEventType.Land, p.Center, impact);
+                        if (!wasGrounded)
+                        {
+                            Emit(SimEventType.Land, p.Center, impact);
+                            if (f.Glide && impact > 2f) TryChangeForm(LetterForms.Get(char.ToLowerInvariant(f.Glyph)), true); // T lands as t (not just settling after growing)
+                        }
                     }
                 }
                 else
