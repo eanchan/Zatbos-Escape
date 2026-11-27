@@ -1,0 +1,4 @@
+# high and far: bounce on the spring as t, catch the shift at the top and glide over the spikes as T.
+hold right
+until y > 1.5
+jump 6

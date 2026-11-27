@@ -1,0 +1,7 @@
+# save the punch: become B, shove the crate through the first 1 and into the hole, walk over it, punch the second 1
+# (back to b), and b squeezes through the low gap to the exit.
+hold right
+until form B
+hold right
+until form b
+hold right

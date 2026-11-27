@@ -82,6 +82,9 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 27 | switchback | two shifts: roll right, climb, roll left, climb |
 | 28 | two chargers | lure the top 9 into a pit as b; grow and let the bottom 9 charge into B's punch |
 | 29 | alphabet soup | (32x18) every letter shifts once, up three floors: A shoots, z squeezes and bursts, B punches, O rolls, T glides |
+| 30 | save the punch | B shoves the crate through the first 1 into a hole, saves its punch for the second, shrinks to fit the gap |
+| 31 | deep end | B sinks and walks under the wall; punching the 1 on the bottom turns it into b, which floats up to the exit |
+| 32 | high and far | (24x14) t bounces on a spring into a shift in mid-air, and T glides over 13 spikes |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
 

@@ -1,0 +1,7 @@
+# deep end: become B, sink, walk under the wall, punch the 1 on the bottom: b floats up to the exit.
+hold right
+until form B
+hold right
+until form b
+wait 1.2
+jump 0.4
