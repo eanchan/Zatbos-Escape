@@ -74,10 +74,16 @@ namespace LetterPlatformer.Game
                 char g = doc.Get(x, y);
                 int ch = (g == '-' || g == '|') && doc.Wires.TryGetValue(new Vector2Int(x, y), out int wc) ? wc : 0;
                 if (g == _shown[i] && ch == _shownChannel[i] && !(startChanged && g == '*')) continue;
-                bool wasWater = _shown[i] == '~', isWater = g == '~';
+                char was = _shown[i];
                 SetCell(doc, x, y);
-                // Water draws its surface from the cell above.
-                if ((wasWater || isWater) && y > 0 && doc.Get(x, y - 1) == '~') SetCell(doc, x, y - 1);
+                // Tiles join up with their neighbours of the same kind (water edges, door ends...): redraw those too.
+                for (int k = 0; k < 4; k++)
+                {
+                    int nx = x + (k == 0 ? -1 : k == 1 ? 1 : 0), ny = y + (k == 2 ? -1 : k == 3 ? 1 : 0);
+                    if (nx < 0 || ny < 0 || nx >= _w || ny >= _h) continue;
+                    char n = doc.Get(nx, ny);
+                    if (n != '.' && (n == g || n == was) && _shown[ny * _w + nx] == n) SetCell(doc, nx, ny);
+                }
             }
             SyncNotes(doc);
         }
@@ -131,10 +137,9 @@ namespace LetterPlatformer.Game
             if (_cells[i] != null) Object.Destroy(_cells[i]);
             char g = doc.Get(x, y);
             _shown[i] = g;
-            bool surface = g == '~' && doc.Get(x, y + 1) != '~';
             int ch = (g == '-' || g == '|') && doc.Wires.TryGetValue(new Vector2Int(x, y), out int wc) ? wc : 0;
             _shownChannel[i] = ch;
-            _cells[i] = TileArt.ForGlyph(_cellsRoot, g, x, y, surface, doc.StartLetter, _font, _mat, ch);
+            _cells[i] = TileArt.ForGlyph(_cellsRoot, g, x, y, (nx, ny) => Legend.TileOf(doc.Get(nx, ny)), doc.StartLetter, _font, _mat, ch);
         }
 
         private void SyncNotes(LevelDoc doc)
@@ -202,8 +207,8 @@ namespace LetterPlatformer.Game
                 for (int x = 0; x < region.Width; x++)
                 {
                     char g = region[x, y];
-                    bool surface = g == '~' && (y + 1 >= region.Height || region[x, y + 1] != '~');
-                    TileArt.ForGlyph(_ghost, g, x, y, surface, startLetter, _font, _mat);
+                    TileArt.ForGlyph(_ghost, g, x, y, (nx, ny) => nx >= 0 && ny >= 0 && nx < region.Width && ny < region.Height
+                        ? Legend.TileOf(region[nx, ny]) : TileType.Empty, startLetter, _font, _mat);
                 }
                 Fade(_ghost, 0.6f, 31);
             }
@@ -225,7 +230,7 @@ namespace LetterPlatformer.Game
                 _brushGhostGlyph = glyph;
                 _brushGhostStart = startLetter;
                 for (int i = _brushGhost.childCount - 1; i >= 0; i--) Object.Destroy(_brushGhost.GetChild(i).gameObject);
-                TileArt.ForGlyph(_brushGhost, glyph, 0, 0, true, startLetter, _font, _mat);
+                TileArt.ForGlyph(_brushGhost, glyph, 0, 0, null, startLetter, _font, _mat);
                 Fade(_brushGhost, 0.45f, 32);
             }
             _brushGhost.gameObject.SetActive(true);

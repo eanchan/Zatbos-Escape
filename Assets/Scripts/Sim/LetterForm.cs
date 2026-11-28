@@ -92,7 +92,7 @@ namespace LetterPlatformer.Sim
             Add(new LetterForm
             {
                 Glyph = 'O', Width = 1.6f, Height = 1.6f, MoveSpeed = 6f, JumpHeight = 0f, Heavy = true, Rolls = true,
-                SideSmash = true, GroundAccel = 200f, AirAccel = 0f, GroundFriction = 0f, AirFriction = 0f,
+                SideSmash = true, GroundAccel = 200f, AirAccel = 0f, GroundFriction = 0f, AirFriction = 0f, RollSpeed = 15f,
             });
         }
 

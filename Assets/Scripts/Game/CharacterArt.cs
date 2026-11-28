@@ -5,7 +5,9 @@ namespace LetterPlatformer.Game
 {
     /// <summary>
     /// The artist's layered pixel art in <c>Resources/Art/&lt;key&gt;/&lt;index&gt;_&lt;name&gt;.png</c> (index 0 is the front
-    /// layer; all layers share one 450×450 canvas). Keys are a lower-case letter, a digit, or <see cref="ShiftKey"/>.
+    /// layer; all layers share one 450×450 canvas). Keys are a lower-case letter, <c>upper_&lt;letter&gt;</c> for a capital,
+    /// a digit, or <see cref="ShiftKey"/>. A layer can have animation frames, <c>&lt;index&gt;_&lt;name&gt;_f1.png</c>,
+    /// <c>_f2.png</c>...: <see cref="ArtRig"/> plays them in <see cref="ArtRig.Rhythm"/> (a number gnashing its teeth).
     /// Each layer gets two "boiled" frames made at load (the outline wobbles by one art pixel) that <see cref="ArtRig"/>
     /// flips between, so the art jitters like a hand-drawn animation. Anything without art falls back to TMP glyphs.
     /// </summary>
@@ -20,13 +22,16 @@ namespace LetterPlatformer.Game
         public sealed class Layer
         {
             public string Name;
-            public Sprite[] Frames;
+            /// <summary>[animation frame][boil frame].</summary>
+            public Sprite[][] Frames;
         }
 
         public sealed class Set
         {
             /// <summary>Front first.</summary>
             public Layer[] Layers;
+            /// <summary>Some layer has more than one animation frame.</summary>
+            public bool Animated;
             /// <summary>The body's ink in canvas units, centred on the canvas (so -0.5..0.5).</summary>
             public Rect Body;
             /// <summary>The art faces right (pupils drawn on the right of the eyes); this many canvas units moves the
@@ -39,9 +44,10 @@ namespace LetterPlatformer.Game
 
         private static readonly Dictionary<string, Set> Sets = new Dictionary<string, Set>();
 
-        /// <summary>The art key for a letter or digit glyph, or null. Capitals have no art yet (and on a case-insensitive
-        /// disk "A" would find "a"'s folder in the Editor only).</summary>
-        public static string KeyFor(char c) => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ? c.ToString() : null;
+        /// <summary>The art key for a letter or digit glyph, or null. Capitals live in <c>upper_&lt;letter&gt;</c> (on a
+        /// case-insensitive disk an "A" folder would clash with "a").</summary>
+        public static string KeyFor(char c) =>
+            (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ? c.ToString() : c >= 'A' && c <= 'Z' ? "upper_" + char.ToLowerInvariant(c) : null;
 
         public static bool Has(string key) => key != null && Get(key) != null;
 
@@ -52,17 +58,32 @@ namespace LetterPlatformer.Game
             Texture2D[] texs = Resources.LoadAll<Texture2D>("Art/" + key);
             if (texs.Length == 0) return Sets[key] = null;
             System.Array.Sort(texs, (a, b) => string.CompareOrdinal(a.name, b.name));
-            set = new Set { Layers = new Layer[texs.Length] };
+            // Group animation frames ("1_main_f1", "1_main_f2") into one layer.
+            var groups = new List<List<Texture2D>>();
+            var names = new List<string>();
+            foreach (Texture2D t in texs)
+            {
+                string stem = t.name;
+                int f = stem.LastIndexOf("_f", System.StringComparison.Ordinal);
+                if (f > 0 && f + 2 < stem.Length && char.IsDigit(stem[f + 2])) stem = stem.Substring(0, f);
+                if (names.Count == 0 || names[names.Count - 1] != stem) { names.Add(stem); groups.Add(new List<Texture2D>()); }
+                groups[groups.Count - 1].Add(t);
+            }
+            set = new Set { Layers = new Layer[groups.Count] };
             RectInt body = default;
             bool haveBody = false;
-            for (int i = 0; i < texs.Length; i++)
+            for (int i = 0; i < groups.Count; i++)
             {
-                Texture2D t = texs[i];
-                string name = t.name.Contains("_") ? t.name.Substring(t.name.IndexOf('_') + 1) : t.name;
-                set.Layers[i] = new Layer { Name = name, Frames = new[] { Boiled(t, 11 + i * 7), Boiled(t, 23 + i * 7) } };
-                if (name == "body" || (!haveBody && i == texs.Length - 1))
+                string stem = names[i];
+                string name = stem.Contains("_") ? stem.Substring(stem.IndexOf('_') + 1) : stem;
+                List<Texture2D> g = groups[i];
+                var frames = new Sprite[g.Count][];
+                for (int k = 0; k < g.Count; k++) frames[k] = new[] { Boiled(g[k], 11 + i * 7 + k * 3), Boiled(g[k], 23 + i * 7 + k * 3) };
+                set.Layers[i] = new Layer { Name = name, Frames = frames };
+                if (g.Count > 1) set.Animated = true;
+                if (name == "body" || name == "main" || (!haveBody && i == groups.Count - 1))
                 {
-                    body = InkRect(t);
+                    body = InkRect(g[0]);
                     haveBody = true;
                 }
             }

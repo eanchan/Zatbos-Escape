@@ -36,7 +36,7 @@ namespace LetterPlatformer.Game
                 var slot = new GameObject(g.ToString()).transform;
                 slot.SetParent(stage, false);
                 slot.localPosition = new Vector3(i * Spacing, 0f, 0f);
-                TileArt.ForGlyph(slot, g, 0, 0, true, 'a', font, mat);
+                TileArt.ForGlyph(slot, g, 0, 0, null, 'a', font, mat);
             }
 
             // One wide shot of the row: slice i is Spacing wide, centred on glyph i's cell.

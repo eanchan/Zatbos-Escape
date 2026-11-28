@@ -76,8 +76,9 @@ namespace LetterPlatformer.Game
         private readonly List<Transform> _crates = new List<Transform>();
         private readonly List<Transform> _hazards = new List<Transform>();
         private readonly List<(Vector2Int cell, Transform t)> _plates = new List<(Vector2Int, Transform)>();
-        private readonly List<TextMeshPro> _exits = new List<TextMeshPro>();
-        private readonly List<(Vector2Int cell, TextMeshPro caret)> _carets = new List<(Vector2Int, TextMeshPro)>();
+        private readonly List<Transform> _exits = new List<Transform>();
+        private readonly List<(Vector2Int cell, Component caret)> _carets = new List<(Vector2Int, Component)>();
+        private float _spin, _lastSpinX;
         private readonly List<SpriteRenderer> _shots = new List<SpriteRenderer>();
         private readonly List<(TextMeshPro text, int after)> _notes = new List<(TextMeshPro, int)>();
         private int _playerShownTilt;
@@ -132,8 +133,8 @@ namespace LetterPlatformer.Game
             // The play field: plain white screens (crossword paper) against the letterbox.
             for (int sy = 0; sy < level.ScreensY; sy++)
             for (int sx = 0; sx < level.ScreensX; sx++)
-                Glyphs.Quad(_cellsRoot, "Backdrop", level.ScreenCenter(sx, sy),
-                    new Vector2(level.ScreenW, level.ScreenH), Palette.Field, _mat, -10);
+                TileArt.Paper(_cellsRoot, level.ScreenCenter(sx, sy), new Vector2(level.ScreenW, level.ScreenH), _mat);
+            TileArt.StartMark(_cellsRoot, new Vector2(level.Start.x + 0.5f, level.Start.y + 0.5f), _mat, -5);
 
             foreach (Crate c in World.Crates)
             {
@@ -464,10 +465,16 @@ namespace LetterPlatformer.Game
                 }
                 else _playerGlyph.transform.localRotation = Quaternion.identity;
 
-                // The artist's sprite, where there is one (upright only: lying down is A's, which has none yet).
+                // The artist's sprite, where there is one. Lying down (a fallen A), it turns like the glyph.
                 if (_playerArt != null) Destroy(_playerArt.gameObject);
-                _playerArt = p.Tilt == 0 ? CharacterArt.Build(_player, CharacterArt.KeyFor(p.Form.Glyph), _mat, 6) : null;
-                if (_playerArt != null) TileArt.FitLetter(_playerArt, p.Form);
+                _playerArt = CharacterArt.Build(_player, CharacterArt.KeyFor(p.Form.Glyph), _mat, 6);
+                _spin = 0f;
+                if (_playerArt != null)
+                {
+                    TileArt.FitLetter(_playerArt, p.Form);
+                    if (p.Tilt != 0)
+                        _playerArt.Pose(new Vector2(0f, size.y * 0.5f), -90f * p.Tilt, new Vector2(0f, p.BoxHeight * 0.5f));
+                }
                 _playerGlyph.gameObject.SetActive(_playerArt == null);
                 _playerBox.gameObject.SetActive(_playerArt == null);
             }
@@ -543,6 +550,15 @@ namespace LetterPlatformer.Game
                 if (p.VX > 0.5f) _playerFacing = 1;
                 else if (p.VX < -0.5f) _playerFacing = -1;
                 _playerArt.Look(_playerFacing, p.Grounded || p.InWater ? 0f : p.VY > 1f ? 1f : p.VY < -1f ? -1f : 0f);
+                if (p.Form.Family == 'o' && p.Tilt == 0)
+                {
+                    // o rolls: it turns about its middle as far as it went (drawn from where it's shown, so it never jumps).
+                    float moved = pos.x - _lastSpinX;
+                    if (Mathf.Abs(moved) < 1f) _spin -= moved / (p.Form.Height * 0.5f) * Mathf.Rad2Deg;
+                    var mid = new Vector2(0f, p.Form.Height * 0.5f);
+                    _playerArt.Pose(mid, _spin, mid);
+                }
+                _lastSpinX = pos.x;
             }
             _player.gameObject.SetActive(!World.Dead);
 
@@ -559,12 +575,7 @@ namespace LetterPlatformer.Game
                 Vector2 prev = i < _prevHazards.Length ? _prevHazards[i] : new Vector2(h.X, h.Y);
                 _hazards[i].localPosition = Vector2.Lerp(prev, new Vector2(h.X, h.Y), alpha);
             }
-            foreach (var (cell, t) in _plates)
-            {
-                bool down = World.PlatePressed(cell);
-                t.localScale = new Vector3(0.9f, down ? 0.08f : 0.2f, 1f);
-                t.localPosition = new Vector3(cell.x + 0.5f, cell.y + (down ? 0.04f : 0.1f), 0f);
-            }
+            foreach (var (cell, t) in _plates) TileArt.PressPlate(t, cell, World.PlatePressed(cell));
             while (_shots.Count < World.Shots.Count)
                 _shots.Add(Glyphs.Quad(_dynRoot, "Shot", Vector2.zero, Vector2.one * Shot.Size, Palette.Accent, _mat, 9));
             for (int i = 0; i < _shots.Count; i++)
@@ -588,12 +599,18 @@ namespace LetterPlatformer.Game
             {
                 if (caret == null) continue;
                 bool on = World.UpdraftActive(cell.x, cell.y);
+                if (caret is SpriteRenderer art)
+                {
+                    art.color = new Color(1f, 1f, 1f, on ? 1f : 0.3f);
+                    continue;
+                }
+                var text = (TextMeshPro)caret;
                 float k = on ? drift : 0.5f;
-                caret.transform.localPosition = new Vector3(cell.x + 0.5f, cell.y + k, 0f);
-                caret.alpha = on ? 0.55f * Mathf.Sin(k * Mathf.PI) : 0.12f;
+                text.transform.localPosition = new Vector3(cell.x + 0.5f, cell.y + k, 0f);
+                text.alpha = on ? 0.55f * Mathf.Sin(k * Mathf.PI) : 0.12f;
             }
             float pulse = 1f + 0.08f * Mathf.Sin(Time.unscaledTime * 4f);
-            foreach (TextMeshPro e in _exits) e.transform.localScale = new Vector3(pulse, pulse, 1f);
+            foreach (Transform e in _exits) if (e != null) e.localScale = new Vector3(pulse, pulse, 1f);
 
             // Shake.
             _shake = Mathf.MoveTowards(_shake, 0f, dt * 1.5f);
@@ -643,8 +660,7 @@ namespace LetterPlatformer.Game
             TileType t = World.Tile(x, y);
             _shown[i] = t;
             if (t == TileType.Empty) return;
-            bool surface = t == TileType.Water && World.Tile(x, y + 1) != TileType.Water;
-            TileArt.Built b = TileArt.Build(_cellsRoot, t, World.Level.GlyphAt(x, y), x, y, surface, World.DoorOpenAt(x, y), _font, _mat,
+            TileArt.Built b = TileArt.Build(_cellsRoot, t, World.Level.GlyphAt(x, y), x, y, World.Tile, World.DoorOpenAt(x, y), _font, _mat,
                 World.Level.ChannelOf(x, y));
             _cells[i] = b.Root;
             if (b.Plate != null) _plates.Add((new Vector2Int(x, y), b.Plate));

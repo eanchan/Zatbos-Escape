@@ -6,21 +6,82 @@ using UnityEngine;
 namespace LetterPlatformer.Game
 {
     /// <summary>
-    /// Prototype visuals for one cell, shared by the game (<see cref="LevelView"/>) and the level editor so both look
-    /// the same. Also the editor-only markers for things that move in play (start, crates, hazards).
+    /// Visuals for one cell, shared by the game (<see cref="LevelView"/>) and the level editor so both look the same.
+    /// Uses the artist's tiles in <c>Resources/Tiles</c> (one 450px canvas per cell); a tile that joins up with its
+    /// neighbours has a version per open edge, named by which edges are ends: <c>water_l-t-</c> is a pool's top-left
+    /// corner (l, r, t, b = this cell is the left / right / top / bottom end). Falls back to plain shapes without art.
+    /// Also the editor-only markers for things that move in play (start, crates, hazards).
     /// </summary>
     public static class TileArt
     {
         public struct Built
         {
             public GameObject Root;
-            public Transform Plate;   // animated by LevelView (pressed / up)
-            public TextMeshPro Exit;  // pulses
-            public TextMeshPro Caret; // updraft: drifts upwards
+            public Transform Plate;   // animated by LevelView (pressed / up): see PressPlate
+            public Transform Exit;    // pulses
+            public Component Caret;   // updraft: a drifting caret (TextMeshPro), or the art (SpriteRenderer) dimmed when blocked
         }
 
-        public static Built Build(Transform parent, TileType t, char glyph, int x, int y, bool waterSurface, bool doorsOpen,
-            TMP_FontAsset font, Material mat, int channel = 0)
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> Sprites =
+            new System.Collections.Generic.Dictionary<string, Sprite>();
+
+        /// <summary>The artist's tile <paramref name="name"/>, or null.</summary>
+        public static Sprite Tile(string name)
+        {
+            if (Sprites.TryGetValue(name, out Sprite s)) return s;
+            return Sprites[name] = Resources.Load<Sprite>("Tiles/" + name);
+        }
+
+        /// <summary>A one-cell sprite (the canvas is one unit), centred.</summary>
+        public static SpriteRenderer SpriteAt(Transform parent, string name, Sprite sprite, Vector2 center, Color color, Material mat,
+            int order, float scale = 1f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = center;
+            go.transform.localScale = new Vector3(scale, scale, 1f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            if (mat != null) sr.sharedMaterial = mat;
+            sr.color = color;
+            sr.sortingOrder = order;
+            return sr;
+        }
+
+        /// <summary>A sprite repeated across <paramref name="size"/> units (the paper behind a screen).</summary>
+        public static SpriteRenderer Tiled(Transform parent, string name, Sprite sprite, Vector2 center, Vector2 size, Color color,
+            Material mat, int order)
+        {
+            SpriteRenderer sr = SpriteAt(parent, name, sprite, center, color, mat, order);
+            sr.drawMode = SpriteDrawMode.Tiled;
+            sr.tileMode = SpriteTileMode.Continuous;
+            sr.size = size;
+            return sr;
+        }
+
+        /// <summary>The play field's paper behind one screen (the artist's texture, or plain white).</summary>
+        public static void Paper(Transform parent, Vector2 center, Vector2 size, Material mat, int order = -10)
+        {
+            Sprite paper = Tile("clear");
+            if (paper != null) Tiled(parent, "Paper", paper, center, size, Color.white, mat, order);
+            else Glyphs.Quad(parent, "Backdrop", center, size, Palette.Field, mat, order);
+        }
+
+        /// <summary>Show a plate pressed or up (<see cref="Built.Plate"/>).</summary>
+        public static void PressPlate(Transform plate, Vector2Int cell, bool down)
+        {
+            if (plate.name == "Button")
+            {
+                plate.localPosition = new Vector3(cell.x + 0.5f, cell.y + 0.5f - (down ? 0.07f : 0f), 0f);
+                return;
+            }
+            plate.localScale = new Vector3(0.9f, down ? 0.08f : 0.2f, 1f);
+            plate.localPosition = new Vector3(cell.x + 0.5f, cell.y + (down ? 0.04f : 0.1f), 0f);
+        }
+
+        /// <param name="near">the tile at a cell (for joining up with neighbours); null draws the cell on its own.</param>
+        public static Built Build(Transform parent, TileType t, char glyph, int x, int y, System.Func<int, int, TileType> near,
+            bool doorsOpen, TMP_FontAsset font, Material mat, int channel = 0)
         {
             var built = new Built();
             if (t == TileType.Empty) return built;
@@ -29,8 +90,56 @@ namespace LetterPlatformer.Game
             built.Root = go;
             Transform tr = go.transform;
             var center = new Vector2(x + 0.5f, y + 0.5f);
+            bool Same(int dx, int dy) => near != null && near(x + dx, y + dy) == t;
+            string lr = (Same(-1, 0) ? "-" : "l") + (Same(1, 0) ? "-" : "r");
+            string tb = (Same(0, 1) ? "-" : "t") + (Same(0, -1) ? "-" : "b");
+            bool waterSurface = !Same(0, 1);
+            Sprite art;
             switch (t)
             {
+                case TileType.Solid when (art = Tile("solid")) != null:
+                    SpriteAt(tr, "Wall", art, center, Color.white, mat, 0);
+                    break;
+                case TileType.Overhang when (art = Tile("lowceiling_" + lr)) != null:
+                    SpriteAt(tr, "Low ceiling", art, center, Color.white, mat, 0);
+                    break;
+                case TileType.Cracked when (art = Tile("cracked_f1")) != null:
+                    Flipbook.Add(SpriteAt(tr, "Cracked", art, center, Color.white, mat, 0), new[] { art, Tile("cracked_f2") ?? art });
+                    break;
+                case TileType.Bridge when (art = Tile("bridge_" + lr)) != null:
+                    SpriteAt(tr, "Bridge", art, center, Color.white, mat, 0);
+                    break;
+                case TileType.Spring when (art = Tile("spring_base")) != null:
+                    SpriteAt(tr, "Base", art, center, Color.white, mat, 1);
+                    if (Tile("spring_coil") != null) SpriteAt(tr, "Coil", Tile("spring_coil"), center, Color.white, mat, 2);
+                    break;
+                case TileType.Updraft when (art = Tile("updraft_" + tb)) != null:
+                    built.Caret = SpriteAt(tr, "Updraft", art, center, Color.white, mat, -1);
+                    break;
+                case TileType.Water when (art = Tile("water_" + lr + tb)) != null:
+                    Glyphs.Quad(tr, "Water", center, Vector2.one, Palette.WithAlpha(Palette.Water, 0.15f), mat, 9);
+                    SpriteAt(tr, "Waves", art, center, new Color(1f, 1f, 1f, 0.6f), mat, 9);
+                    break;
+                case TileType.Plate when (art = Tile("switch_base")) != null:
+                    Color pc = Color.Lerp(Color.white, Palette.ForChannel(channel), 0.75f);
+                    SpriteAt(tr, "Base", art, center, pc, mat, 1);
+                    if (Tile("switch_button") != null)
+                        built.Plate = SpriteAt(tr, "Button", Tile("switch_button"), center, pc, mat, 2).transform;
+                    break;
+                case TileType.Door when (art = Tile((doorsOpen ? "door_open_" : "door_closed_") + tb)) != null:
+                    // Same colour as the plates that open it.
+                    SpriteAt(tr, "Door", art, center, Color.Lerp(Color.white, Palette.ForChannel(channel), 0.75f), mat, 1);
+                    break;
+                case TileType.Exit when (art = Tile("exit")) != null:
+                    built.Exit = SpriteAt(tr, "Exit", art, center, Color.white, mat, 4).transform;
+                    break;
+                case TileType.Station when (art = Tile("letterswitch")) != null:
+                    // The letter in a cage.
+                    ArtRig inside = CharacterArt.Build(tr, CharacterArt.KeyFor(glyph), mat, 2);
+                    if (inside != null) inside.Fit(new Vector2(center.x, center.y - 0.05f), Vector2.one * 0.55f);
+                    else Glyphs.Text(tr, "Glyph", glyph.ToString(), center, 0.8f, Palette.WithAlpha(Palette.ForLetter(glyph), 0.7f), font, 2);
+                    SpriteAt(tr, "Cage", art, center, Color.white, mat, 4);
+                    break;
                 case TileType.Solid:
                     Glyphs.Quad(tr, "Wall", center, Vector2.one, Palette.Wall, mat);
                     break;
@@ -51,7 +160,7 @@ namespace LetterPlatformer.Game
                     break;
                 case TileType.Updraft:
                     Glyphs.Quad(tr, "Air", center, Vector2.one, Palette.WithAlpha(Palette.Updraft, 0.08f), mat, -1);
-                    built.Caret = Glyphs.Text(tr, "Glyph", "^", center, 0.8f, Palette.WithAlpha(Palette.Updraft, 0.35f), font, 0);
+                    built.Caret = Glyphs.Text(tr, "Caret", "^", center, 0.8f, Palette.WithAlpha(Palette.Updraft, 0.35f), font, 0);
                     break;
                 case TileType.Water:
                     Glyphs.Quad(tr, "Water", center, Vector2.one, Palette.WithAlpha(Palette.Water, 0.3f), mat, 9);
@@ -67,7 +176,7 @@ namespace LetterPlatformer.Game
                     if (channel != 0) Glyphs.Quad(tr, "Wire", new Vector2(center.x, y + 0.05f), new Vector2(0.9f, 0.1f), Palette.ForChannel(channel), mat, 2);
                     break;
                 case TileType.Exit:
-                    built.Exit = Glyphs.Text(tr, "Glyph", ">", center, 1.2f, Palette.Exit, font, 4);
+                    built.Exit = Glyphs.Text(tr, "Glyph", ">", center, 1.2f, Palette.Exit, font, 4).transform;
                     break;
                 case TileType.Pickup:
                     ArtRig key = CharacterArt.Build(tr, CharacterArt.ShiftKey, mat, 4);
@@ -87,9 +196,23 @@ namespace LetterPlatformer.Game
             return built;
         }
 
+        /// <summary>The start spot's squiggle, centred on its cell at <paramref name="cellCenter"/>.</summary>
+        public static void StartMark(Transform t, Vector2 cellCenter, Material mat, int order = 9)
+        {
+            Sprite art = Tile("start");
+            if (art != null) SpriteAt(t, "Start", art, cellCenter, Color.white, mat, order);
+            else Glyphs.Quad(t, "Marker", new Vector2(cellCenter.x, cellCenter.y - 0.46f), new Vector2(0.9f, 0.08f), Palette.WithAlpha(Palette.Accent, 0.9f), mat, order);
+        }
+
         /// <summary>A crate's look, as children of <paramref name="t"/> (origin = bottom-left of the crate).</summary>
         public static void Crate(Transform t, TMP_FontAsset font, Material mat, int order = 2)
         {
+            Sprite art = Tile("crate_f1");
+            if (art != null)
+            {
+                Flipbook.Add(SpriteAt(t, "Crate", art, new Vector2(0.5f, 0.5f), Color.white, mat, order), new[] { art, Tile("crate_f2") ?? art });
+                return;
+            }
             Glyphs.Quad(t, "Box", new Vector2(0.5f, 0.5f), Vector2.one * 0.96f, Palette.WithAlpha(Palette.Crate, 0.85f), mat, order);
             Glyphs.Text(t, "Glyph", "&", new Vector2(0.5f, 0.5f), 0.9f, Palette.Background, font, order + 1);
         }
@@ -141,12 +264,12 @@ namespace LetterPlatformer.Game
         /// Editor view of one glyph: the tile's art, or a static marker for things that move in play (start letter,
         /// crate, hazard). Null for empty cells.
         /// </summary>
-        public static GameObject ForGlyph(Transform parent, char g, int x, int y, bool waterSurface, char startLetter,
+        public static GameObject ForGlyph(Transform parent, char g, int x, int y, System.Func<int, int, TileType> near, char startLetter,
             TMP_FontAsset font, Material mat, int channel = 0)
         {
             if (g == '.') return null;
             TileType t = Legend.TileOf(g);
-            if (t != TileType.Empty) return Build(parent, t, g, x, y, waterSurface, false, font, mat, channel).Root;
+            if (t != TileType.Empty) return Build(parent, t, g, x, y, near, false, font, mat, channel).Root;
             var go = new GameObject($"'{g}' {x},{y}");
             go.transform.SetParent(parent, false);
             Transform tr = go.transform;
@@ -167,7 +290,7 @@ namespace LetterPlatformer.Game
                 tr.localPosition = new Vector2(x + 0.5f, y);
                 LetterForm f = LetterForms.Get(startLetter) ?? LetterForms.Get('a');
                 Letter(tr, f, font, mat, 0.8f);
-                Glyphs.Quad(tr, "Marker", new Vector2(0f, 0.04f), new Vector2(0.9f, 0.08f), Palette.WithAlpha(Palette.Accent, 0.9f), mat, 9);
+                StartMark(tr, new Vector2(0f, 0.5f), mat);
             }
             else
             {
