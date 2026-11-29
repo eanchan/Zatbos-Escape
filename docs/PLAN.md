@@ -90,6 +90,7 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 31 | deep end | B sinks and walks under the wall; punching the 1 on the bottom turns it into b, which floats up to the exit |
 | 32 | high and far | (24x14) t bounces on a spring into a shift in mid-air, and T glides over 13 spikes |
 | 33 | nami's ragebait | (Nami's, 32x18) four shifts: shoot a crate onto a plate, crack the wall, dodge the 9, ride the updraft, B under the 8s and sink to the exit |
+| 34 | pocket change | o jumps into the shift over the pool; O sinks and rolls along the bottom (half speed is still fast enough) to smash the cracked wall into a dry pocket; back to o, the z station, wind up, crawl under the low ceiling to the exit |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
 

@@ -1,0 +1,21 @@
+# pocket change: hop into the shift over the pool; O sinks. Roll right along the pool floor: it smashes the cracked
+# wall into the dry pocket and stops at the step. Shift back to o, hop onto the z station, wind up on the shift and
+# crawl under the low ceiling to the exit.
+hold right
+until x > 3.2
+jump 0.3
+until form O
+hold none
+until grounded
+wait 0.3
+hold right
+wait 0.2
+hold none
+until x > 8.5
+wait 1.0
+shift
+wait 0.3
+hold right
+jump 0.3
+until form z
+until x > 13.2
