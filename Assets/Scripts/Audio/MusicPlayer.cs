@@ -5,8 +5,8 @@ using UnityEngine;
 namespace LetterPlatformer.Audio
 {
     /// <summary>
-    /// Background music. A track is either one file <c>Resources/Music/&lt;track&gt;</c> that loops whole (Andrew's
-    /// beats), or <c>&lt;track&gt;_intro</c> played once then <c>&lt;track&gt;_loop</c> repeating, scheduled on the audio
+    /// Background music. A track is either one file <c>Resources/Music/&lt;track&gt;</c> that loops whole (none
+    /// right now), or <c>&lt;track&gt;_intro</c> played once then <c>&lt;track&gt;_loop</c> repeating, scheduled on the audio
     /// clock so the seams are sample-exact (woodylite). <see cref="Play"/> cross-fades to another track; asking for the
     /// one already playing does nothing, so menus and levels can call it freely. Volume follows
     /// <see cref="GameSettings.MusicVolume"/>. Which track plays where is <see cref="MusicChoice"/>.
@@ -94,7 +94,7 @@ namespace LetterPlatformer.Audio
 
         private void Kill(Deck d)
         {
-            // Unload the clips too: Andrew's beats are a couple of minutes each, so don't keep every one decoded.
+            // Unload the clips too, so tracks we've left don't stay decoded.
             if (d.Intro != null) { AudioClip c = d.Intro.clip; Destroy(d.Intro); if (c != null) Resources.UnloadAsset(c); }
             if (d.Loop != null) { AudioClip c = d.Loop.clip; Destroy(d.Loop); if (c != null) Resources.UnloadAsset(c); }
             if (_old == d) _old = null;
@@ -130,13 +130,13 @@ namespace LetterPlatformer.Audio
         }
     }
 
-    /// <summary>Which track plays where. Menus get Andrew's "angels beat"; levels go in chapters of eight, each with its
-    /// own beat; the level editor keeps woodylite; a level's <c>music:</c> header overrides its chapter.</summary>
+    /// <summary>Which track plays where: woodylite everywhere for now (so it never restarts between screens); a level's
+    /// <c>music:</c> header can still pick another track from Resources/Music.</summary>
     public static class MusicChoice
     {
-        public const string Menu = "angels_beat";
+        public const string Menu = "woodylite";
         public const string Editor = "woodylite";
-        public static readonly string[] Chapters = { "class_act", "kpop_model", "dont_breathe" };
+        public static readonly string[] Chapters = { "woodylite" };
         public const int LevelsPerChapter = 8;
 
         /// <summary><paramref name="index"/> is the level's place in the game (0-based), or -1 for a custom level.</summary>

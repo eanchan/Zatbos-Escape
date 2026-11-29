@@ -26,7 +26,7 @@ namespace LetterPlatformer.Authoring
     {
         public string Id = "untitled";
         public string Title = "untitled";
-        /// <summary>Background track name (<c>music:</c>); empty = the chapter's.</summary>
+        /// <summary>Background track name (<c>music:</c>); empty = the default.</summary>
         public string Music = "";
         public char StartLetter = 'a';
         public int Width { get; private set; }

@@ -104,7 +104,7 @@ Text files in `Assets/Resources/Levels/` (whole screens of 16×9, or of the `scr
 ```
 title: mind the gap
 start: a
-music: kpop_model                   (optional: a track in Resources/Music; default is the chapter's)
+music: woodylite                    (optional: a track in Resources/Music; default woodylite)
 note 6 9: text shown in the level   (column, row from the top-left)
 note 6 8 after 2: shown once you've collected 2 shifts
 wire 1: 5 1, 12 1                   (plate/door cells x y from the bottom-left on wire 1)
@@ -114,9 +114,8 @@ wire 1: 5 1, 12 1                   (plate/door cells x y from the bottom-left o
 ################################
 ```
 
-Music (`Audio/MusicPlayer.cs`, `MusicChoice`): menus play Andrew's "angels beat", levels go in chapters of eight
-(01–08 "class act 2", 09–16 "the kpop model", 17–24 "dont breathe", then round again), the level editor keeps
-woodylite. Tracks cross-fade. Andrew's beats are full songs looped whole (trimmed, loudness-matched, 2 s fade at the end).
+Music (`Audio/MusicPlayer.cs`, `MusicChoice`): woodylite loops everywhere; a `music:` header can pick another
+track from `Resources/Music` (cross-fades).
 
 Legend rule: **symbols = terrain, letters = swap stations, digits = hazards.** Unknown glyphs fail parsing (and tests).
 

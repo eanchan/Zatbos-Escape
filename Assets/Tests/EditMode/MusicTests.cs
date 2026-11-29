@@ -21,13 +21,10 @@ namespace LetterPlatformer.Tests
         }
 
         [Test]
-        public void LevelsGoInChaptersAndTheHeaderWins()
+        public void TheHeaderPicksTheTrackOtherwiseTheDefault()
         {
-            Assert.That(MusicChoice.ForLevel("", 0), Is.EqualTo(MusicChoice.Chapters[0]));
-            Assert.That(MusicChoice.ForLevel("", 8), Is.EqualTo(MusicChoice.Chapters[1]));
-            Assert.That(MusicChoice.ForLevel("", 16), Is.EqualTo(MusicChoice.Chapters[2]));
-            Assert.That(MusicChoice.ForLevel("", 24), Is.EqualTo(MusicChoice.Chapters[0]));
-            Assert.That(MusicChoice.ForLevel(" woodylite ", 3), Is.EqualTo("woodylite"));
+            Assert.That(MusicChoice.ForLevel(" kpop_model ", 3), Is.EqualTo("kpop_model"));
+            Assert.That(MusicChoice.ForLevel("", 3), Is.EqualTo(MusicChoice.Chapters[0]));
             Assert.That(MusicChoice.ForLevel("", -1), Is.EqualTo(MusicChoice.Chapters[0]));
         }
 

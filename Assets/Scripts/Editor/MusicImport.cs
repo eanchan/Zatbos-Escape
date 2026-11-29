@@ -12,7 +12,7 @@ namespace LetterPlatformer.Editor
             if (!assetPath.StartsWith("Assets/Resources/Music/")) return;
             var ai = (AudioImporter)assetImporter;
             AudioImporterSampleSettings s = ai.defaultSampleSettings;
-            // Intro/loop pairs need sample-exact seams; whole-song tracks (Andrew's beats) loop through a fade, so they
+            // Intro/loop pairs need sample-exact seams; whole-song tracks loop through a fade, so they
             // can stay compressed in memory (a couple of minutes decoded is ~25 MB each).
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             bool seamed = file.EndsWith("_intro") || file.EndsWith("_loop");
