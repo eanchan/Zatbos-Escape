@@ -40,7 +40,7 @@ namespace LetterPlatformer.Sim
             var level = new LevelData { Id = id, Title = id };
             string[] lines = text.Replace("\r", "").Split('\n');
             int i = 0;
-            var notes = new List<(int col, int row, string text, int line, int after)>();
+            var notes = new List<(int col, int row, string text, int line, int after, RectInt at)>();
             var wires = new List<(int channel, int x, int y, int line)>();
             bool sawSeparator = false;
             SceneDef scene = null;
@@ -82,12 +82,26 @@ namespace LetterPlatformer.Sim
                 }
                 else if (key.StartsWith("note "))
                 {
+                    // note <col> <row> [after <shifts>] [at <col> <row> [<w> <h>]]: text
                     string[] parts = key.Substring(5).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-                    int after = 0;
-                    bool ok = (parts.Length == 2 || (parts.Length == 4 && parts[2] == "after" && Int(parts[3], out after) && after >= 0));
+                    int after = 0, k = 2;
+                    var at = new RectInt();
+                    bool ok = parts.Length >= 2;
+                    if (ok && k < parts.Length && parts[k] == "after") { ok = k + 1 < parts.Length && Int(parts[k + 1], out after) && after >= 0; k += 2; }
+                    if (ok && k < parts.Length && parts[k] == "at")
+                    {
+                        int rest = parts.Length - k - 1;
+                        ok = (rest == 2 || rest == 4) && Int(parts[k + 1], out int ax) && Int(parts[k + 2], out int ar);
+                        int aw = 1, ah = 1;
+                        if (ok && rest == 4) ok = Int(parts[k + 3], out aw) && Int(parts[k + 4], out ah) && aw > 0 && ah > 0;
+                        if (ok) { Int(parts[k + 1], out int x0); Int(parts[k + 2], out int r0); at = new RectInt(x0, r0, aw, ah); }
+                        k = parts.Length;
+                    }
+                    ok &= k == parts.Length;
                     if (!ok || !Int(parts[0], out int c) || !Int(parts[1], out int r))
-                        throw new LevelFormatException(id, i + 1, "note needs 'note <col> <row>: text' (or 'note <col> <row> after <shifts>: text')");
-                    notes.Add((c, r, value, i + 1, after));
+                        throw new LevelFormatException(id, i + 1,
+                            "note needs 'note <col> <row>: text', optionally with 'after <shifts>' and/or 'at <col> <row> [<w> <h>]' before the colon");
+                    notes.Add((c, r, value, i + 1, after, at));
                 }
                 else if (key.StartsWith("wire "))
                 {
@@ -187,7 +201,15 @@ namespace LetterPlatformer.Sim
             {
                 if (n.col < 0 || n.col >= width || n.row < 0 || n.row >= height)
                     throw new LevelFormatException(id, n.line, $"note at {n.col},{n.row} is outside the grid");
-                level.Notes.Add(new LevelNote { Position = new Vector2(n.col + 0.5f, height - n.row - 0.5f), Text = n.text, AfterShifts = n.after });
+                var note = new LevelNote { Position = new Vector2(n.col + 0.5f, height - n.row - 0.5f), Text = n.text, AfterShifts = n.after };
+                if (n.at.width > 0)
+                {
+                    // "at" uses the note's coordinates (column, row from the top), the area spreading right and down.
+                    if (n.at.x < 0 || n.at.y < 0 || n.at.xMax > width || n.at.yMax > height)
+                        throw new LevelFormatException(id, n.line, $"note's 'at' area {n.at.x},{n.at.y} {n.at.width}x{n.at.height} is outside the grid");
+                    note.Reach = new Rect(n.at.x, height - n.at.yMax, n.at.width, n.at.height);
+                }
+                level.Notes.Add(note);
             }
             foreach (var wr in wires)
             {

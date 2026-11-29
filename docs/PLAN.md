@@ -40,6 +40,9 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 - **Plates and doors are wired**: `wire N: x y, ...` in the level header; a door opens while every plate on its wire is
   pressed. Unwired ones form one group (all unwired plates open all unwired doors).
 - **Notes** can wait: `note x y after 2: text` only appears once you've collected 2 shifts.
+  `note x y at c r [w h]: text` only appears once the player touches that area (column/row from the top-left like the
+  note, spreading right and down) and then stays; both can combine (`after 1 at 5 3`). Editor: select a note,
+  **pick spot**, drag over the area. The HUD's restart chip (top right, clickable) nudges after 5 s standing still.
 - **b/B is brawn.** A shift grows b into B: heavy (walks, hops ~1.5, pushes crates, holds plates, breaks `+` landing
   hard, sinks). Touching a number knocks it out instead of killing you, but only once: it shrinks back into b. In a
   2-tall tunnel little b can't hop a number, so every punch counts. A crate B (or O) shoves into a number squashes it.
@@ -107,6 +110,7 @@ start: a
 music: woodylite                    (optional: a track in Resources/Music; default woodylite)
 note 6 9: text shown in the level   (column, row from the top-left)
 note 6 8 after 2: shown once you've collected 2 shifts
+note 6 7 at 20 3 2 2: shown once you've reached that 2x2 area
 wire 1: 5 1, 12 1                   (plate/door cells x y from the bottom-left on wire 1)
 ---
 ################################

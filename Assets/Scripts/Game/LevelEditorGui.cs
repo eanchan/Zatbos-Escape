@@ -509,6 +509,17 @@ namespace LetterPlatformer.Game
                 if (GUILayout.Button("−", _btn, GUILayout.Width(26)) && n.AfterShifts > 0) SetNoteAfter(n.AfterShifts - 1);
                 if (GUILayout.Button("+", _btn, GUILayout.Width(26))) SetNoteAfter(n.AfterShifts + 1);
                 GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(_notePickReach ? "drag over the spot in the level…"
+                    : n.HasReach ? $"…once you reach the {n.Reach.width}×{n.Reach.height} box" : "wherever you are", _small);
+                if (GUILayout.Button(_notePickReach ? "cancel" : "pick spot", _btn, GUILayout.Width(80))) _notePickReach = !_notePickReach;
+                if (n.HasReach && !_notePickReach && GUILayout.Button("×", _btn, GUILayout.Width(26)))
+                {
+                    n.Reach = default;
+                    Doc.Notes[_noteIndex] = n;
+                    Changed("note always shown");
+                }
+                GUILayout.EndHorizontal();
                 GUILayout.Label("drag it in the level to move it", _dim);
                 if (GUILayout.Button("delete note", _btn)) { Doc.Notes.RemoveAt(_noteIndex); _noteIndex = -1; Changed("delete note"); }
             }

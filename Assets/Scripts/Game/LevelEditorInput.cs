@@ -31,6 +31,8 @@ namespace LetterPlatformer.Game
         private int _noteIndex = -1;
         private Vector2Int _noteGrab;
         private bool _focusNote;
+        /// <summary>The next drag in the level sets the selected note's "at" area (where you have to get to see it).</summary>
+        private bool _notePickReach;
         private bool _pendingTextCommit;
 
         public RectInt? Selection => _selection;
@@ -237,6 +239,21 @@ namespace LetterPlatformer.Game
                     break;
 
                 case Tool.Note:
+                    if (_notePickReach && _noteIndex >= 0 && _noteIndex < Doc.Notes.Count)
+                    {
+                        if (lDown && _hoverInside) StartDrag(0);
+                        else if (rDown) _notePickReach = false;
+                        if (released && _dragging)
+                        {
+                            _dragging = false;
+                            _notePickReach = false;
+                            DocNote pn = Doc.Notes[_noteIndex];
+                            pn.Reach = DragRect();
+                            Doc.Notes[_noteIndex] = pn;
+                            Changed("note shows when you reach a spot");
+                        }
+                        break;
+                    }
                     if (lDown)
                     {
                         int i = _dv.NoteAt(_hoverWorld);
@@ -322,7 +339,7 @@ namespace LetterPlatformer.Game
             if (_floating != null && t != CurrentTool) CancelFloating();
             CurrentTool = t;
             _dragging = false;
-            if (t != Tool.Note) _noteIndex = -1;
+            if (t != Tool.Note) { _noteIndex = -1; _notePickReach = false; }
             if (t != Tool.Wire) ClearWirePick();
         }
 
@@ -594,6 +611,19 @@ namespace LetterPlatformer.Game
             if (CurrentTool == Tool.Note && _noteIndex >= 0 && _noteIndex < Doc.Notes.Count)
                 _dv.Box("note", _dv.NoteRect(_noteIndex), Palette.WithAlpha(Palette.Accent, 0.9f), 0.06f, 44);
             else _dv.HideLine("note");
+            // The selected note's "at" area (or the one being dragged out), dashed-looking in the wire teal.
+            RectInt? reach = null;
+            if (CurrentTool == Tool.Note && _noteIndex >= 0 && _noteIndex < Doc.Notes.Count)
+            {
+                if (_notePickReach && _dragging) reach = DragRect();
+                else if (Doc.Notes[_noteIndex].HasReach) reach = Doc.Notes[_noteIndex].Reach;
+            }
+            if (reach != null)
+            {
+                RectInt a = reach.Value;
+                _dv.Box("note reach", new Rect(a.x, a.y, a.width, a.height), Palette.WithAlpha(Palette.ForChannel(2), 0.9f), 0.05f, 44);
+            }
+            else _dv.HideLine("note reach");
         }
 
         // ---------------------------------------------------------------- camera

@@ -56,7 +56,7 @@ ships in every build, so the team can make levels in the web build and send them
 | left-drag / right-drag | paint / erase |
 | Shift+click (brush) | straight line from the end of the last stroke |
 | Alt+click or I | pick the glyph under the cursor |
-| B R G V W N | paint, box (Shift: outline), fill (Shift+click: replace every cell like it), select, wire, notes |
+| B R G V W N | paint, box (Shift: outline), fill (Shift+click: replace every cell like it), select, wire, notes (a note can wait for shifts, or for the player to reach a spot: **pick spot** and drag) |
 | 1–0, Q / E | hotbar `# + & - \| ^ ~ " _ >`, previous / next glyph |
 | V then drag | select; drag inside the selection to move it |
 | Ctrl+C / X / V / D | copy, cut, paste (click stamps, repeatable; Esc stops), duplicate |

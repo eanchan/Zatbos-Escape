@@ -44,6 +44,10 @@ namespace LetterPlatformer.Sim
         public string Text;
         /// <summary>Only shown once you've collected this many shifts (0: always).</summary>
         public int AfterShifts;
+        /// <summary>Only shown once the player has touched this area (tile units, y up); empty: no area needed.</summary>
+        public Rect Reach;
+
+        public bool HasReach => Reach.width > 0f && Reach.height > 0f;
     }
 
     /// <summary>

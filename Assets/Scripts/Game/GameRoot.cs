@@ -55,6 +55,14 @@ namespace LetterPlatformer.Game
         private MenuList _menu;
         private Image _dim, _fade;
         private TextMeshProUGUI _title, _subtitle, _body, _hudLevel, _hudShifts, _hudTime, _hudHint, _hudRestart;
+        private RectTransform _restartChip;
+        private Image _restartBg;
+        private static readonly Color RestartChipColor = Palette.WithAlpha(Palette.Background, 0.82f);
+        /// <summary>Stand still this long and the restart chip starts nudging you.</summary>
+        public const float IdleNudgeSeconds = 5f;
+        private float _idleSince;
+        private Vector2 _idlePos;
+        private int _idleShifts;
         private GameObject _hud;
         private State _returnTo = State.Title;
         private bool _busy;
@@ -126,7 +134,9 @@ namespace LetterPlatformer.Game
                         DebugCompleteLevel();
                     else if (EditorAvailable && Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
                         OpenEditor(World?.Level.Id, World);
+                    else if (RestartChipClicked()) World?.RestartScreen();
                     UpdateHud();
+                    UpdateRestartChip();
                     break;
             }
         }
@@ -193,7 +203,9 @@ namespace LetterPlatformer.Game
             _hud.SetActive(true);
             _input.ClearLatches();
             _view.Running = true;
+            _idleSince = Time.unscaledTime;
             UpdateHud();
+            UpdateRestartChip();
         }
 
         public void Resume()
@@ -516,6 +528,47 @@ namespace LetterPlatformer.Game
                     : "move  arrows / A D      jump  space      collect ↑ to grow      pause  esc";
         }
 
+        /// <summary>A click or tap on the restart chip.</summary>
+        private bool RestartChipClicked()
+        {
+            Vector2? p = null;
+            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) p = Mouse.current.position.ReadValue();
+            else if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+                p = Touchscreen.current.primaryTouch.position.ReadValue();
+            return p != null && _restartChip != null && RectTransformUtility.RectangleContainsScreenPoint(_restartChip, p.Value, null);
+        }
+
+        /// <summary>Seconds the player has stood still (no movement, no new shifts) this screen.</summary>
+        public float IdleSeconds => Time.unscaledTime - _idleSince;
+
+        /// <summary>
+        /// The restart chip, normally calm. Stand still for <see cref="IdleNudgeSeconds"/> and it nudges you: every
+        /// 1.5 s it gives a little shake and swell, goes bold and asks "stuck?". Any movement calms it again.
+        /// </summary>
+        private void UpdateRestartChip()
+        {
+            if (World == null || _restartChip == null) return;
+            Vector2 pos = World.Player.Center;
+            if ((pos - _idlePos).sqrMagnitude > 0.0025f || World.Shifts != _idleShifts || World.Dead)
+            {
+                _idleSince = Time.unscaledTime;
+                _idlePos = pos;
+                _idleShifts = World.Shifts;
+            }
+            float idle = IdleSeconds - IdleNudgeSeconds;
+            bool nudging = idle >= 0f;
+            float beat = nudging ? Mathf.Repeat(idle, 1.5f) : 9f;
+            float kick = Mathf.Clamp01(1f - beat / 0.45f); // 1 → 0 over the first 0.45 s of each beat
+            float wobble = Mathf.Sin(beat * 42f) * 7f * kick;
+            float scale = 1f + 0.14f * kick + (nudging ? 0.04f : 0f);
+            _restartChip.localRotation = Quaternion.Euler(0f, 0f, wobble);
+            _restartChip.localScale = new Vector3(scale, scale, 1f);
+            _restartBg.color = nudging ? Color.Lerp(RestartChipColor, Palette.WithAlpha(Palette.Accent, 0.35f), 0.4f + 0.6f * kick) : RestartChipColor;
+            string label = nudging ? "<b>stuck? restart</b>" : "restart";
+            if (_hudRestart.text != label) _hudRestart.text = label;
+            _restartChip.sizeDelta = new Vector2(nudging ? 420f : 300f, 92f);
+        }
+
         private void SetOverlay(string title, string subtitle, string body)
         {
             _title.text = title;
@@ -568,10 +621,32 @@ namespace LetterPlatformer.Game
             _hudShifts = Label(_hud.transform, "Shifts", new Vector2(0f, 1f), new Vector2(40f, -70f), 24f, Palette.Station, TextAlignmentOptions.TopLeft);
             _hudTime = Label(_hud.transform, "Time", new Vector2(0f, 1f), new Vector2(40f, -102f), 18f, Palette.WithAlpha(Palette.Text, 0.4f), TextAlignmentOptions.TopLeft);
             _hudHint = Label(_hud.transform, "Hint", new Vector2(0.5f, 0f), new Vector2(0f, 20f), 20f, Palette.WithAlpha(Palette.Text, 0.35f), TextAlignmentOptions.Bottom);
-            // Restart is the one key you always need in a puzzle game: keep it in plain sight.
-            _hudRestart = Label(_hud.transform, "Restart", new Vector2(1f, 1f), new Vector2(-48f, -22f), 46f, Palette.Accent, TextAlignmentOptions.TopRight);
-            _hudRestart.text = "<mark=#E8C35A55 padding=\"18,18,6,6\"><b> R </b></mark>   restart";
-            _hudHint.text = "move  arrows / A D      jump  space      SHIFT  shift / X      restart  R      pause  esc";
+            // Restart is the one key you always need in a puzzle game: a big key-cap chip top-right (clickable too), which
+            // nudges you if you stand still for a while (UpdateRestartChip).
+            var chipGo = new GameObject("Restart", typeof(RectTransform), typeof(Image));
+            chipGo.transform.SetParent(_hud.transform, false);
+            _restartChip = (RectTransform)chipGo.transform;
+            _restartChip.anchorMin = _restartChip.anchorMax = _restartChip.pivot = new Vector2(1f, 1f);
+            _restartChip.anchoredPosition = new Vector2(-36f, -24f);
+            _restartChip.sizeDelta = new Vector2(330f, 92f);
+            _restartBg = chipGo.GetComponent<Image>();
+            _restartBg.color = RestartChipColor;
+            _restartBg.raycastTarget = false;
+            var keyGo = new GameObject("Key", typeof(RectTransform), typeof(Image));
+            keyGo.transform.SetParent(_restartChip, false);
+            var krt = (RectTransform)keyGo.transform;
+            krt.anchorMin = krt.anchorMax = krt.pivot = new Vector2(0f, 0.5f);
+            krt.anchoredPosition = new Vector2(14f, 0f);
+            krt.sizeDelta = new Vector2(68f, 68f);
+            keyGo.GetComponent<Image>().color = Palette.Accent;
+            keyGo.GetComponent<Image>().raycastTarget = false;
+            TextMeshProUGUI key = Label(keyGo.transform, "R", new Vector2(0.5f, 0.5f), Vector2.zero, 48f, Palette.Background, TextAlignmentOptions.Center);
+            key.rectTransform.sizeDelta = new Vector2(68f, 68f);
+            key.text = "<b>R</b>";
+            _hudRestart = Label(_restartChip, "Label", new Vector2(0f, 0.5f), new Vector2(100f, 0f), 42f, Palette.Accent, TextAlignmentOptions.Left);
+            _hudRestart.rectTransform.sizeDelta = new Vector2(400f, 80f);
+            _hudRestart.text = "restart";
+            _hudHint.text = "move  arrows / A D      jump  space      SHIFT  shift / X      pause  esc";
             _hud.SetActive(false);
 
             _title = Label(root, "Title", new Vector2(0.5f, 1f), new Vector2(0f, -150f), 104f, Palette.Accent, TextAlignmentOptions.Top);

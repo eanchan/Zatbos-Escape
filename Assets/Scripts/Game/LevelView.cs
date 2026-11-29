@@ -80,7 +80,8 @@ namespace LetterPlatformer.Game
         private readonly List<(Vector2Int cell, Component caret)> _carets = new List<(Vector2Int, Component)>();
         private float _spin, _lastSpinX;
         private readonly List<SpriteRenderer> _shots = new List<SpriteRenderer>();
-        private readonly List<(TextMeshPro text, int after)> _notes = new List<(TextMeshPro, int)>();
+        private readonly List<(TextMeshPro text, int after, bool reach)> _notes = new List<(TextMeshPro, int, bool)>();
+        private readonly List<float> _noteFade = new List<float>();
         private int _playerShownTilt;
         private Vector2 _prevPlayer;
         private Vector2[] _prevCrates = Array.Empty<Vector2>(), _prevHazards = Array.Empty<Vector2>();
@@ -151,6 +152,7 @@ namespace LetterPlatformer.Game
                 _hazards.Add(t);
             }
             _notes.Clear();
+            _noteFade.Clear();
             foreach (LevelNote n in level.Notes)
             {
                 // Sized to the screen (0.75 tiles on a big 32×18 screen), shrunk and nudged to stay inside it.
@@ -164,7 +166,8 @@ namespace LetterPlatformer.Game
                 var p = (Vector2)t.transform.localPosition;
                 p.x = Mathf.Clamp(p.x, left + 0.5f + w * 0.5f, left + level.ScreenW - 0.5f - w * 0.5f);
                 t.transform.localPosition = p;
-                _notes.Add((t, n.AfterShifts));
+                _notes.Add((t, n.AfterShifts, n.HasReach));
+                _noteFade.Add(n.HasReach ? 0f : 1f);
             }
 
             _player = new GameObject("Player").transform;
@@ -588,11 +591,22 @@ namespace LetterPlatformer.Game
                 _shots[i].transform.localScale = s.Dir.x != 0f ? new Vector3(Shot.Size * 1.6f, Shot.Size * 0.6f, 1f) : new Vector3(Shot.Size * 0.6f, Shot.Size * 1.6f, 1f);
             }
             // Only the latest stage of notes shows: notes for 2 shifts replace the ones for 1, and so on.
+            // Notes with an "at" area are separate: each fades in once you've reached its spot (and has its shifts), and stays.
             int stage = int.MinValue;
-            foreach (var (_, after) in _notes)
-                if (after <= World.Shifts && after > stage) stage = after;
-            foreach (var (text, after) in _notes)
-                if (text != null) text.gameObject.SetActive(after == stage);
+            foreach (var (_, after, reach) in _notes)
+                if (!reach && after <= World.Shifts && after > stage) stage = after;
+            for (int i = 0; i < _notes.Count; i++)
+            {
+                var (text, after, reach) = _notes[i];
+                if (text == null) continue;
+                if (!reach) { text.gameObject.SetActive(after == stage); continue; }
+                bool on = after <= World.Shifts && World.NoteReached(i);
+                _noteFade[i] = Mathf.MoveTowards(_noteFade[i], on ? 1f : 0f, Time.unscaledDeltaTime * 2.5f);
+                text.gameObject.SetActive(_noteFade[i] > 0f);
+                text.alpha = 0.75f * _noteFade[i];
+                float pop = 1f + 0.15f * (1f - _noteFade[i]);
+                text.transform.localScale = new Vector3(pop, pop, 1f);
+            }
             // Updrafts: carets drift up through the column (still where a crate blocks the air).
             float drift = Mathf.Repeat(Time.unscaledTime * 1.2f, 1f);
             foreach (var (cell, caret) in _carets)

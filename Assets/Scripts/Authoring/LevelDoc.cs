@@ -14,6 +14,20 @@ namespace LetterPlatformer.Authoring
         public string Text;
         /// <summary>Only shown once the player has collected this many shifts (0: always).</summary>
         public int AfterShifts;
+        /// <summary>Only shown once the player has touched this area of cells (y up); width 0: no area needed.</summary>
+        public RectInt Reach;
+
+        public bool HasReach => Reach.width > 0 && Reach.height > 0;
+
+        /// <summary>The same note moved by <paramref name="d"/> cells (its reach area moves with it).</summary>
+        public DocNote Moved(Vector2Int d)
+        {
+            DocNote m = this;
+            m.X += d.x;
+            m.Y += d.y;
+            if (HasReach) m.Reach.position += d;
+            return m;
+        }
     }
 
     /// <summary>
@@ -158,7 +172,7 @@ namespace LetterPlatformer.Authoring
                 reg[x, y] = Get(r.xMin + x, r.yMin + y);
             foreach (DocNote n in Notes)
                 if (r.Contains(new Vector2Int(n.X, n.Y)))
-                    reg.Notes.Add(new DocNote { X = n.X - r.xMin, Y = n.Y - r.yMin, Text = n.Text, AfterShifts = n.AfterShifts });
+                    reg.Notes.Add(n.Moved(-r.min));
             return reg;
         }
 
@@ -175,7 +189,7 @@ namespace LetterPlatformer.Authoring
             }
             foreach (DocNote n in reg.Notes)
                 if (InBounds(at.x + n.X, at.y + n.Y))
-                    Notes.Add(new DocNote { X = at.x + n.X, Y = at.y + n.Y, Text = n.Text, AfterShifts = n.AfterShifts });
+                    Notes.Add(n.Moved(at));
         }
 
         public RectInt Clip(RectInt r)
@@ -235,9 +249,7 @@ namespace LetterPlatformer.Authoring
             foreach (var kv in moved) Wires[kv.Key] = kv.Value;
             for (int i = Notes.Count - 1; i >= 0; i--)
             {
-                DocNote n = Notes[i];
-                n.X += offset.x;
-                n.Y += offset.y;
+                DocNote n = Notes[i].Moved(offset);
                 if (InBounds(n.X, n.Y)) Notes[i] = n;
                 else Notes.RemoveAt(i);
             }
@@ -336,7 +348,7 @@ namespace LetterPlatformer.Authoring
             if (o.Notes.Count != Notes.Count) return false;
             for (int i = 0; i < Notes.Count; i++)
                 if (o.Notes[i].X != Notes[i].X || o.Notes[i].Y != Notes[i].Y || o.Notes[i].Text != Notes[i].Text
-                    || o.Notes[i].AfterShifts != Notes[i].AfterShifts) return false;
+                    || o.Notes[i].AfterShifts != Notes[i].AfterShifts || !o.Notes[i].Reach.Equals(Notes[i].Reach)) return false;
             if (o.Scenes.Count != Scenes.Count) return false;
             for (int i = 0; i < Scenes.Count; i++) if (!Scenes[i].SameAs(o.Scenes[i])) return false;
             for (int i = 0; i < _cells.Length; i++) if (_cells[i] != o._cells[i]) return false;
@@ -361,6 +373,15 @@ namespace LetterPlatformer.Authoring
                 sb.Append("note ").Append(n.X.ToString(CultureInfo.InvariantCulture)).Append(' ')
                     .Append((Height - 1 - n.Y).ToString(CultureInfo.InvariantCulture));
                 if (n.AfterShifts > 0) sb.Append(" after ").Append(n.AfterShifts.ToString(CultureInfo.InvariantCulture));
+                if (n.HasReach)
+                {
+                    // "at col row [w h]": the area's top-left cell (rows from the top, like the note), spreading right and down.
+                    sb.Append(" at ").Append(n.Reach.xMin.ToString(CultureInfo.InvariantCulture)).Append(' ')
+                        .Append((Height - n.Reach.yMax).ToString(CultureInfo.InvariantCulture));
+                    if (n.Reach.width != 1 || n.Reach.height != 1)
+                        sb.Append(' ').Append(n.Reach.width.ToString(CultureInfo.InvariantCulture)).Append(' ')
+                            .Append(n.Reach.height.ToString(CultureInfo.InvariantCulture));
+                }
                 sb.Append(": ").Append(n.Text.Trim()).Append('\n'); // the parser trims values, so keep files canonical
             }
             var channels = new SortedDictionary<int, List<Vector2Int>>();
@@ -408,7 +429,11 @@ namespace LetterPlatformer.Authoring
             for (int x = 0; x < parsed.Width; x++)
                 d._cells[y * d.Width + x] = parsed.GlyphAt(x, y);
             foreach (LevelNote n in parsed.Notes)
-                d.Notes.Add(new DocNote { X = Mathf.FloorToInt(n.Position.x), Y = Mathf.FloorToInt(n.Position.y), Text = n.Text, AfterShifts = n.AfterShifts });
+                d.Notes.Add(new DocNote
+                {
+                    X = Mathf.FloorToInt(n.Position.x), Y = Mathf.FloorToInt(n.Position.y), Text = n.Text, AfterShifts = n.AfterShifts,
+                    Reach = n.HasReach ? new RectInt(Mathf.RoundToInt(n.Reach.x), Mathf.RoundToInt(n.Reach.y), Mathf.RoundToInt(n.Reach.width), Mathf.RoundToInt(n.Reach.height)) : default,
+                });
             foreach (SceneDef sc in parsed.Scenes) d.Scenes.Add(sc.Clone());
             foreach (string raw in text.Replace("\r", "").Split('\n'))
             {
@@ -447,7 +472,13 @@ namespace LetterPlatformer.Authoring
             for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
                 r[Width - 1 - x, y] = this[x, y];
-            foreach (DocNote n in Notes) r.Notes.Add(new DocNote { X = Width - 1 - n.X, Y = n.Y, Text = n.Text, AfterShifts = n.AfterShifts });
+            foreach (DocNote n in Notes)
+            {
+                DocNote m = n;
+                m.X = Width - 1 - n.X;
+                if (n.HasReach) m.Reach.x = Width - n.Reach.xMax;
+                r.Notes.Add(m);
+            }
             return r;
         }
 
@@ -457,7 +488,13 @@ namespace LetterPlatformer.Authoring
             for (int y = 0; y < Height; y++)
             for (int x = 0; x < Width; x++)
                 r[x, Height - 1 - y] = this[x, y];
-            foreach (DocNote n in Notes) r.Notes.Add(new DocNote { X = n.X, Y = Height - 1 - n.Y, Text = n.Text, AfterShifts = n.AfterShifts });
+            foreach (DocNote n in Notes)
+            {
+                DocNote m = n;
+                m.Y = Height - 1 - n.Y;
+                if (n.HasReach) m.Reach.y = Height - n.Reach.yMax;
+                r.Notes.Add(m);
+            }
             return r;
         }
 

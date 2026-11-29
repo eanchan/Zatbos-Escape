@@ -1,0 +1,40 @@
+# letter platformer (working title)
+
+A puzzle platformer about SHIFT, made for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: **SHIFT**).
+
+You are a letter in a world of hand-drawn crossword squares. Shift pickups grow you into your capital, and every capital
+does something different:
+
+- **a → A** is a turret: lean, tip over, and fire to break cracked walls and knock crates.
+- **z → Z** is a spring: wind up to squeeze under low ceilings, then launch crates and squish numbers.
+- **b → B** is brawn: push crates, hold down plates, and punch out one number.
+- **t → T** glides.
+- **o → O** is a boulder that rolls until something stops it.
+
+Getting from the start to the exit is the puzzle, and the numbers are out to stop you.
+
+**Play:** https://ean-with-an-e.itch.io/letter-shift-platformer (in the browser)
+
+**Controls:**
+
+| Action | Keys |
+|---|---|
+| Move | arrows / A D |
+| Jump | space |
+| Shift | Shift / X |
+| Restart the screen | R |
+| Pause | Esc |
+
+The game includes a level editor (title screen → **level editor**, or F1 mid-level). Levels are plain text files.
+
+## Credits
+
+- Art: Nami Liu
+- Levels: the team (Nami's remixes of 01–05 and level 33)
+- Code, rules and tools: Ean Chan
+- Fonts: Space Mono and Poppins (SIL Open Font License)
+
+## Building
+
+Unity 6.3 (6000.3.20f1). Open the project, then use `LetterPlatformer/Build WebGL`. The output goes to `Builds/WebGL/`.
+`docs/PLAN.md` describes how the project is laid out.

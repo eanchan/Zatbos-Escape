@@ -135,6 +135,32 @@ namespace LetterPlatformer.Sim
             UpdateDoors();
             CheckHazardContact();
             TrackScreen();
+            TrackNoteReach();
+        }
+
+        private bool[] _noteReached;
+
+        /// <summary>Has the player touched note <paramref name="i"/>'s "at" area yet? (Notes without one: always true.)
+        /// Sticks for the rest of the level, through deaths and restarts.</summary>
+        public bool NoteReached(int i)
+        {
+            if (i < 0 || i >= Level.Notes.Count || !Level.Notes[i].HasReach) return true;
+            return _noteReached != null && _noteReached[i];
+        }
+
+        private void TrackNoteReach()
+        {
+            var notes = Level.Notes;
+            if (notes.Count == 0) return;
+            Box b = Player.Box;
+            for (int i = 0; i < notes.Count; i++)
+            {
+                if (!notes[i].HasReach || (_noteReached != null && _noteReached[i])) continue;
+                Rect r = notes[i].Reach;
+                if (b.MaxX <= r.xMin || b.MinX >= r.xMax || b.MaxY <= r.yMin || b.MinY >= r.yMax) continue;
+                _noteReached ??= new bool[notes.Count];
+                _noteReached[i] = true;
+            }
         }
 
         /// <summary>Restart from the last checkpoint (screen entry), restoring crates, cracked tiles and hazards.</summary>
