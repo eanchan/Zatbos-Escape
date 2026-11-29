@@ -31,7 +31,8 @@ namespace LetterPlatformer.Game
         public LevelView View => _view;
         public CameraRig Rig => _rig;
         public MenuList Menu => _menu;
-        public string TitleText => _title.text;
+        /// <summary>The screen title: the crossword word when one is showing, otherwise the title text.</summary>
+        public string TitleText => _titleTiles != null && _titleTiles.gameObject.activeSelf ? _titleTiles.Word : _title.text;
         public string BodyText => _body.text;
         public string HudLevelText => _hudLevel.text;
         public string HudShiftsText => _hudShifts.text;
@@ -55,6 +56,10 @@ namespace LetterPlatformer.Game
         private MenuList _menu;
         private Image _dim, _fade;
         private TextMeshProUGUI _title, _subtitle, _body, _hudLevel, _hudShifts, _hudTime, _hudHint, _hudRestart;
+        /// <summary>The game's name, spelled in crossword squares on the title screen (one place to change it).</summary>
+        public const string GameName = "letter platformer";
+        private TitleTiles _titleTiles;
+        private LevelGrid _grid;
         private RectTransform _restartChip;
         private Image _restartBg;
         private static readonly Color RestartChipColor = Palette.WithAlpha(Palette.Background, 0.82f);
@@ -148,7 +153,9 @@ namespace LetterPlatformer.Game
             Current = State.Title;
             MusicPlayer.Request(MusicChoice.Menu);
             _view.Running = false;
-            SetOverlay("letter platformer", "a puzzle platformer about SHIFT", "");
+            SetOverlay(" ", "a puzzle platformer about SHIFT", "");
+            ShowTitleTiles(GameName, Mathf.Min(92f, 1640f / Mathf.Max(1, GameName.Length) - 4f)); // fits any name
+            ((RectTransform)_subtitle.transform).anchoredPosition = new Vector2(0f, -250f);
             _hud.SetActive(false);
             var items = new List<MenuList.Item>();
             int resume = FirstUnfinished();
@@ -359,30 +366,32 @@ namespace LetterPlatformer.Game
             Current = State.LevelSelect;
             MusicPlayer.Request(MusicChoice.Menu);
             _view.Running = false;
-            SetOverlay("levels", "", "");
-            _subtitle.text = "";
-            var items = new List<MenuList.Item>();
+            SetOverlay(" ", "", "");
+            _menu.Show(false);
+            ShowTitleTiles("levels", 76f);
+            var entries = new List<LevelGrid.Entry>();
             for (int i = 0; i < LevelCatalog.Count; i++)
             {
-                int index = i;
                 LevelData l = LevelCatalog.Levels[i];
-                items.Add(new MenuList.Item
+                bool done = Progress.IsCompleted(l.Id);
+                entries.Add(new LevelGrid.Entry
                 {
-                    Label = () =>
-                    {
-                        if (!IsUnlocked(index)) return $"<alpha=#55>{index + 1:00}   - - -";
-                        string best = Progress.IsCompleted(l.Id)
-                            ? $"   <alpha=#88><size=70%>{Progress.BestShifts(l.Id)} shifts  {Progress.FormatTime(Progress.BestTime(l.Id))}</size>"
-                            : "";
-                        return $"{index + 1:00}   {l.Title}{best}";
-                    },
-                    Confirm = () => { if (IsUnlocked(index)) StartLevel(index); },
+                    Title = l.Title,
+                    Letter = l.StartLetter,
+                    Unlocked = IsUnlocked(i),
+                    Done = done,
+                    Best = done ? $"best  {Progress.BestShifts(l.Id)} shifts  {Progress.FormatTime(Progress.BestTime(l.Id))}" : "",
                 });
             }
-            items.Add(new MenuList.Item { Label = () => "back", Confirm = BackFromSubmenu });
-            _menu.StartIndex = Mathf.Clamp(LevelIndex >= 0 ? LevelIndex : FirstUnfinished(), 0, LevelCatalog.Count - 1);
-            float spacing = Mathf.Min(48f, 760f / Mathf.Max(1, items.Count));
-            ShowMenu(items, BackFromSubmenu, Mathf.Min(32f, spacing * 0.7f), spacing, 200f, 1100f);
+            _grid.OnPlay = StartLevel;
+            _grid.OnBack = BackFromSubmenu;
+            _grid.Show(entries, Mathf.Clamp(LevelIndex >= 0 ? LevelIndex : FirstUnfinished(), 0, LevelCatalog.Count - 1));
+        }
+
+        private void ShowTitleTiles(string word, float size)
+        {
+            _title.text = "";
+            _titleTiles.Show(word, size);
         }
 
         public void ShowOptions(State returnTo)
@@ -571,6 +580,11 @@ namespace LetterPlatformer.Game
 
         private void SetOverlay(string title, string subtitle, string body)
         {
+            // The crossword title and level grid belong to one screen each; whoever wants them shows them again after.
+            _titleTiles?.Hide();
+            _grid?.Hide();
+            if (_view != null) _view.NotesHidden = title.Length > 0;
+            if (_subtitle != null) ((RectTransform)_subtitle.transform).anchoredPosition = new Vector2(0f, -290f);
             _title.text = title;
             _subtitle.text = subtitle;
             _body.text = body;
@@ -653,6 +667,23 @@ namespace LetterPlatformer.Game
             _title.characterSpacing = 6f;
             _subtitle = Label(root, "Subtitle", new Vector2(0.5f, 1f), new Vector2(0f, -290f), 34f, Palette.Text, TextAlignmentOptions.Top);
             _body = Label(root, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), 46f, Palette.Text, TextAlignmentOptions.Center);
+
+            var tilesGo = new GameObject("Title Tiles", typeof(RectTransform));
+            tilesGo.transform.SetParent(root, false);
+            var trt = (RectTransform)tilesGo.transform;
+            trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 1f);
+            trt.anchoredPosition = new Vector2(0f, -140f);
+            _titleTiles = tilesGo.AddComponent<TitleTiles>();
+            _titleTiles.Init(font);
+            _titleTiles.Hide();
+
+            var gridGo = new GameObject("Level Grid", typeof(RectTransform));
+            gridGo.transform.SetParent(root, false);
+            var grt = (RectTransform)gridGo.transform;
+            grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f);
+            grt.anchoredPosition = new Vector2(0f, 30f);
+            _grid = gridGo.AddComponent<LevelGrid>();
+            _grid.Init(font);
 
             var menuGo = new GameObject("Menu", typeof(RectTransform));
             menuGo.transform.SetParent(root, false);

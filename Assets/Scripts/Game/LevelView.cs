@@ -16,6 +16,9 @@ namespace LetterPlatformer.Game
     {
         public World World { get; private set; }
         /// <summary>When false the world is drawn but not stepped (title backdrop, pause, level-complete card).</summary>
+        /// <summary>Hide the level's notes (behind a menu, where they'd clash with the menu's own text).</summary>
+        public bool NotesHidden;
+
         public bool Running
         {
             get => _running;
@@ -599,6 +602,7 @@ namespace LetterPlatformer.Game
             {
                 var (text, after, reach) = _notes[i];
                 if (text == null) continue;
+                if (NotesHidden) { text.gameObject.SetActive(false); continue; }
                 if (!reach) { text.gameObject.SetActive(after == stage); continue; }
                 bool on = after <= World.Shifts && World.NoteReached(i);
                 _noteFade[i] = Mathf.MoveTowards(_noteFade[i], on ? 1f : 0f, Time.unscaledDeltaTime * 2.5f);
