@@ -1,0 +1,12 @@
+# jump into the shift; A drops straight down through the cracks; the 9 charges from the left: lean left, tip, fire
+hold right
+until x > 9.9
+jump 0.5
+until form A
+hold none
+wait 0.55
+frames 33 left
+wait 0.8
+shift
+wait 0.5
+hold right

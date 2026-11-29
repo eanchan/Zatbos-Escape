@@ -1,27 +1,29 @@
-# topple: hop the spikes to the far shift, tip left and shoot the cracked pair; back over, into the near shift,
-# tip off the edge down through the cracks, and shoot the crate onto the plate.
+# hop the spikes to the far shift, tip left: the shot clears the cracks; back over, drop into the near shift,
+# tip off the ledge down through the cracks, shoot the crate onto the plate, out through the door.
 hold right
-until x > 9.6
-jump 0.4
+until x > 9.3
+jump 0.16
 until form A
 hold none
-wait 0.4
+until grounded
 frames 33 left
 hold none
-wait 1.0
+wait 0.8
 shift
 wait 0.6
 hold left
 until x < 11.6
-jump 0.4
-until x < 8.2
-hold left
+jump 0.12
+until x < 8.3
 until form A
 hold none
-wait 0.4
+until grounded
+wait 0.3
 frames 33 left
 hold none
 wait 2.2
 shift
 wait 1.0
 hold right
+until x > 6.2
+jump 0.2

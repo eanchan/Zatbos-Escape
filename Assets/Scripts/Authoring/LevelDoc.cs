@@ -26,6 +26,8 @@ namespace LetterPlatformer.Authoring
     {
         public string Id = "untitled";
         public string Title = "untitled";
+        /// <summary>Background track name (<c>music:</c>); empty = the chapter's.</summary>
+        public string Music = "";
         public char StartLetter = 'a';
         public int Width { get; private set; }
         public int Height { get; private set; }
@@ -316,7 +318,7 @@ namespace LetterPlatformer.Authoring
 
         public LevelDoc Clone()
         {
-            var d = new LevelDoc(1, 1, ScreenW, ScreenH) { Id = Id, Title = Title, StartLetter = StartLetter, Width = Width, Height = Height };
+            var d = new LevelDoc(1, 1, ScreenW, ScreenH) { Id = Id, Title = Title, Music = Music, StartLetter = StartLetter, Width = Width, Height = Height };
             d._cells = (char[])_cells.Clone();
             d.Notes.AddRange(Notes);
             foreach (var kv in Wires) d.Wires[kv.Key] = kv.Value;
@@ -327,7 +329,7 @@ namespace LetterPlatformer.Authoring
 
         public bool ContentEquals(LevelDoc o)
         {
-            if (o == null || o.Width != Width || o.Height != Height || o.Title != Title || o.StartLetter != StartLetter) return false;
+            if (o == null || o.Width != Width || o.Height != Height || o.Title != Title || o.Music != Music || o.StartLetter != StartLetter) return false;
             if (o.ScreenW != ScreenW || o.ScreenH != ScreenH) return false;
             if (o.Wires.Count != Wires.Count) return false;
             foreach (var kv in Wires) if (!o.Wires.TryGetValue(kv.Key, out int c) || c != kv.Value) return false;
@@ -350,6 +352,7 @@ namespace LetterPlatformer.Authoring
             var sb = new StringBuilder();
             sb.Append("title: ").Append(Title).Append('\n');
             sb.Append("start: ").Append(StartLetter).Append('\n');
+            if (!string.IsNullOrWhiteSpace(Music)) sb.Append("music: ").Append(Music.Trim()).Append('\n');
             if (ScreenW != LevelData.ScreenWidth || ScreenH != LevelData.ScreenHeight)
                 sb.Append("screen: ").Append(ScreenW.ToString(CultureInfo.InvariantCulture)).Append('x')
                     .Append(ScreenH.ToString(CultureInfo.InvariantCulture)).Append('\n');
@@ -399,7 +402,7 @@ namespace LetterPlatformer.Authoring
         {
             // Let the real parser check the shape and notes (throws LevelFormatException with a line number).
             LevelData parsed = LevelParser.Parse(id, text, requireWholeScreens: true, requireStartAndExit: false);
-            var d = new LevelDoc(parsed.ScreensX, parsed.ScreensY, parsed.ScreenW, parsed.ScreenH) { Id = id, Title = parsed.Title, StartLetter = parsed.StartLetter };
+            var d = new LevelDoc(parsed.ScreensX, parsed.ScreensY, parsed.ScreenW, parsed.ScreenH) { Id = id, Title = parsed.Title, Music = parsed.Music, StartLetter = parsed.StartLetter };
             foreach (var kv in parsed.Wires) d.Wires[kv.Key] = kv.Value;
             for (int y = 0; y < parsed.Height; y++)
             for (int x = 0; x < parsed.Width; x++)

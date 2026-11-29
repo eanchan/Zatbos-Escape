@@ -136,6 +136,7 @@ namespace LetterPlatformer.Game
         public void ShowTitle()
         {
             Current = State.Title;
+            MusicPlayer.Request(MusicChoice.Menu);
             _view.Running = false;
             SetOverlay("letter platformer", "a puzzle platformer about SHIFT", "");
             _hud.SetActive(false);
@@ -168,6 +169,7 @@ namespace LetterPlatformer.Game
             _custom = null;
             LevelIndex = index;
             _view.Load(LevelCatalog.Levels[index]);
+            MusicPlayer.Request(MusicChoice.ForLevel(LevelCatalog.Levels[index].Music, index));
             BeginPlay();
         }
 
@@ -273,6 +275,7 @@ namespace LetterPlatformer.Game
         public void ShowCustomLevels()
         {
             Current = State.CustomLevels;
+            MusicPlayer.Request(MusicChoice.Menu);
             _view.Running = false;
             _hud.SetActive(false);
             SetOverlay("custom levels", "", "");
@@ -311,6 +314,7 @@ namespace LetterPlatformer.Game
             LevelIndex = -1;
             _custom = level;
             _view.Load(level);
+            MusicPlayer.Request(MusicChoice.ForLevel(level.Music, -1));
             BeginPlay();
         }
 
@@ -323,6 +327,7 @@ namespace LetterPlatformer.Game
         private void ShowEnd()
         {
             Current = State.End;
+            MusicPlayer.Request(MusicChoice.Menu);
             _view.Running = false;
             int total = 0;
             float time = 0f;
@@ -340,6 +345,7 @@ namespace LetterPlatformer.Game
         {
             _returnTo = returnTo;
             Current = State.LevelSelect;
+            MusicPlayer.Request(MusicChoice.Menu);
             _view.Running = false;
             SetOverlay("levels", "", "");
             _subtitle.text = "";
@@ -431,6 +437,7 @@ namespace LetterPlatformer.Game
             _busy = false;
             _fade.enabled = false;
             Current = State.Editor;
+            MusicPlayer.Request(MusicChoice.Editor);
             _view.Running = false;
             _menu.Show(false);
             SetOverlay("", "", "");

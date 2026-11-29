@@ -1,0 +1,18 @@
+# grow on the ground, shoot up through the crack, jump through; grow again, lean right, tip, shoot the wall
+hold right
+until form A
+hold none
+wait 0.3
+shift
+wait 0.4
+jump 0.5
+wait 0.28
+hold right
+until form A
+hold none
+wait 0.3
+frames 33 right
+wait 0.9
+shift
+wait 0.4
+hold right

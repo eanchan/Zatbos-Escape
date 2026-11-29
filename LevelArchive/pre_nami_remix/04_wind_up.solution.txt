@@ -1,0 +1,19 @@
+# wind up: wound by the shift, under the low ceiling, fire the crates up the shaft; jump up into the corridor,
+# wound again at its end, burst the cracks from below, hop up to the exit.
+hold right
+until x > 9.7
+hold none
+wait 0.3
+shift
+wait 1.5
+jump 0.5
+hold right
+until x > 14.2
+hold left
+until x < 13.0
+hold none
+wait 0.3
+shift
+wait 1.5
+jump 0.5
+hold right

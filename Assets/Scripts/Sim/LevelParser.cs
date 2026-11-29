@@ -64,6 +64,7 @@ namespace LetterPlatformer.Sim
                 string key = line.Substring(0, colon).Trim();
                 string value = line.Substring(colon + 1).Trim();
                 if (key == "title") level.Title = value;
+                else if (key == "music") level.Music = value;
                 else if (key == "screen")
                 {
                     // screen: 32x18: this level's screens are 32 by 18 tiles (the default is 16x9).

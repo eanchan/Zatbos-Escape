@@ -1,0 +1,153 @@
+# climb the left side: onto the crate, the bridges, the ledges, up to the top-left room
+hold right
+until x > 5.6
+jump 0.5
+until x > 7.2
+hold none
+until grounded
+wait 0.1
+hold left
+jump 0.5
+until x < 4.7
+hold none
+until grounded
+wait 0.1
+jump 0.5
+until grounded
+hold right
+until x > 4.25
+hold none
+wait 0.2
+jump 0.5
+until y > 11.05
+hold right
+until x > 5.4
+hold none
+until grounded
+wait 0.1
+hold right
+jump 0.5
+until x > 6.7
+hold none
+until grounded
+wait 0.1
+hold left
+until x < 7.4
+hold none
+wait 0.2
+jump 0.5
+until grounded
+# into the top-left shift: A, tip right, fire the crate onto the plate
+hold left
+jump 0.3
+until grounded
+until x < 1.6
+jump 0.5
+until form A
+hold none
+until grounded
+wait 0.2
+frames 33 right
+hold none
+wait 0.8
+shift
+wait 1.0
+# down the x6 shaft; into the (2,4) shift and shoot open the cracked wall
+hold right
+until x > 5.3
+hold none
+until grounded
+hold right
+until x > 6.25
+hold none
+until y < 2
+until grounded
+hold left
+until x < 2.9
+hold none
+wait 0.2
+jump 0.5
+until form A
+until grounded
+frames 33 right
+hold none
+wait 0.8
+shift
+wait 0.2
+# the 9 charges: hide on the crate while it runs past to the left wall
+hold right
+until x > 6.1
+hold none
+wait 0.15
+jump 0.5
+until y > 4.15
+hold right
+until x > 7.2
+hold none
+until grounded
+wait 3.5
+# off the crate past the spring, through the broken wall; up the x12 shaft
+hold right
+until x > 12.2
+hold none
+wait 0.1
+jump 0.5
+until y > 3.95
+hold right
+until x > 13.2
+hold none
+until grounded
+wait 0.2
+# up through the bridges into the updraft (past the 0 rolling on top of them)
+hold right
+until x > 14.3
+hold none
+wait 0.15
+jump 0.5
+until grounded
+wait 0.3
+jump 0.5
+until y > 15.9
+# along the top: the shift there makes A, fire it straight up and carry on as a
+hold right
+until form A
+hold none
+until grounded
+wait 0.2
+shift
+wait 0.3
+hold right
+until x > 19.6
+hold none
+until grounded
+# wait for the 8 in the x21 shaft to go up, drop into the pit, hop out left onto the b station: b
+wait 7.3
+hold right
+until x > 20.9
+hold none
+wait 0.3
+hold right
+until x > 21.3
+hold none
+until y < 13
+until grounded
+wait 0.1
+hold left
+jump 0.06
+until x < 18.6
+hold none
+until grounded
+wait 0.2
+# up into the shift above: B
+hold left
+until x < 17.6
+hold none
+wait 0.1
+jump 0.5
+until form B
+hold none
+until grounded
+wait 0.1
+# wait until both 8s are up, walk under them, through the door and sink to the exit
+wait 5.1
+hold right

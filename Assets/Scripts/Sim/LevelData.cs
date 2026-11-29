@@ -63,6 +63,8 @@ namespace LetterPlatformer.Sim
 
         public string Id = "";
         public string Title = "";
+        /// <summary>Background track (a name in Resources/Music, from the <c>music:</c> header); empty = the chapter's.</summary>
+        public string Music = "";
         public char StartLetter = 'a';
         public int Width, Height;
         public TileType[] Tiles = Array.Empty<TileType>();
