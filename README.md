@@ -32,7 +32,7 @@ The game includes a level editor (title screen → **level editor**, or F1 mid-l
 - Art: Nami Liu
 - Levels: the team (Nami's level 33, ragebait; her remixes of 01–05 are in `LevelArchive/nami_remix`)
 - Code, rules and tools: Ean Chan
-- Fonts: Space Mono and Poppins (SIL Open Font License)
+- Fonts: Patrick Hand and Space Mono (SIL Open Font License)
 
 ## Building
 

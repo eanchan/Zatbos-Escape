@@ -19,8 +19,8 @@ namespace LetterPlatformer.Editor
     public static class ProjectSetup
     {
         public const string MainScenePath = "Assets/Scenes/Main.unity";
-        // Space Mono Bold (OFL): typewriter / crossword-clue look; LiberationSans is its fallback for anything it lacks.
-        public const string FontPath = "Assets/Fonts/SpaceMono-Bold SDF.asset";
+        // Patrick Hand (OFL): hand-drawn, to match Nami's art. Falls back to Space Mono Bold (arrows), then LiberationSans.
+        public const string FontPath = "Assets/Fonts/PatrickHand-Regular SDF.asset";
         public const string AudioLibraryPath = "Assets/Audio/AudioLibrary.asset";
         public const string MaterialPath = "Assets/Materials/SpriteUnlit.mat";
 

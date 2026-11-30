@@ -599,6 +599,13 @@ namespace LetterPlatformer.Game
                     // o rolls: it turns about its middle as far as it went (drawn from where it's shown, so it never jumps).
                     float moved = pos.x - _lastSpinX;
                     if (Mathf.Abs(moved) < 1f) _spin -= moved / (p.Form.Height * 0.5f) * Mathf.Rad2Deg;
+                    if (p.RollCharge > 0f)
+                    {
+                        // Revving: wheel-spin on the spot, faster and faster, with a shudder.
+                        float rev = 1f - p.RollCharge / World.RollChargeSeconds;
+                        _spin -= p.RollDir * Mathf.Lerp(300f, 1600f, rev) * dt;
+                        _player.localPosition += new Vector3(Mathf.Sin(Time.unscaledTime * 90f) * 0.04f * rev, 0f, 0f);
+                    }
                     var mid = new Vector2(0f, p.Form.Height * 0.5f);
                     _playerArt.Pose(mid, _spin, mid);
                 }

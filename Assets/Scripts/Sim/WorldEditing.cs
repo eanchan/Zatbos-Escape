@@ -120,6 +120,7 @@ namespace LetterPlatformer.Sim
             p.LastMove = s.LastMove;
             p.TipDir = s.TipDir; p.TipTime = s.TipTime; p.Lean = s.Lean; p.HeldThroughGrow = s.HeldThroughGrow;
             p.RollDir = s.RollDir;
+            p.RollCharge = s.RollCharge;
             Shifts = src.Shifts;
             Deaths = src.Deaths;
             Elapsed = src.Elapsed;

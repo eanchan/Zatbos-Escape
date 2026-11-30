@@ -89,6 +89,9 @@ namespace LetterPlatformer.Sim
 
         private Snapshot _levelStart;
 
+        /// <summary>How long O revs on the spot before it rolls.</summary>
+        public const float RollChargeSeconds = 0.35f;
+
         public TileType Tile(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height ? _tiles[y * Width + x] : TileType.Empty;
         public IReadOnlyList<Vector2Int> Plates => _plates;
         public IReadOnlyList<Vector2Int> Doors => _doors;
@@ -220,7 +223,11 @@ namespace LetterPlatformer.Sim
             if (f.Rolls)
             {
                 // O: a press sets it rolling; after that the keys do nothing until it stops.
-                if (p.RollDir == 0 && p.Grounded && Mathf.Abs(move) > 0.5f && !p.HeldThroughGrow) p.RollDir = move > 0f ? 1 : -1;
+                if (p.RollDir == 0 && p.Grounded && Mathf.Abs(move) > 0.5f && !p.HeldThroughGrow)
+                {
+                    p.RollDir = move > 0f ? 1 : -1;
+                    p.RollCharge = RollChargeSeconds;
+                }
                 move = 0f;
                 p.JumpBuffer = 0f;
             }
@@ -247,7 +254,12 @@ namespace LetterPlatformer.Sim
                 p.VX = Mathf.MoveTowards(p.VX, 0f, (p.Grounded ? f.GroundFriction : f.AirFriction) * Dt);
             }
 
-            if (f.Rolls) p.VX = p.RollDir * f.RollSpeed * (heavyWater ? 0.6f : 1f);
+            if (f.Rolls)
+            {
+                // A moment revving on the spot, then off it goes.
+                if (p.RollCharge > 0f) p.RollCharge -= Dt;
+                p.VX = p.RollCharge > 0f ? 0f : p.RollDir * f.RollSpeed * (heavyWater ? 0.6f : 1f);
+            }
 
             // Jumps.
             int wall = f.WallJump && !p.Grounded ? TouchingWall() : 0;
@@ -911,7 +923,7 @@ namespace LetterPlatformer.Sim
             }
             Player p = Player;
             p.X = s.PlayerX; p.Y = s.PlayerY; p.Form = s.Form; p.Tilt = s.Tilt;
-            p.TipDir = 0; p.TipTime = 0f; p.Lean = 0f; p.RollDir = 0;
+            p.TipDir = 0; p.TipTime = 0f; p.Lean = 0f; p.RollDir = 0; p.RollCharge = 0f;
             p.SpringHold = s.SpringHold;
             Shots.Clear();
             p.VX = p.VY = 0f;

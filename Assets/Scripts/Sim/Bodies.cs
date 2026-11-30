@@ -46,6 +46,8 @@ namespace LetterPlatformer.Sim
         public float SpringHold;
         /// <summary>O rolling: -1 / +1, or 0 at rest.</summary>
         public int RollDir;
+        /// <summary>O revving up on the spot before it zooms off (seconds left).</summary>
+        public float RollCharge;
         internal float Coyote, JumpBuffer, ControlLock;
         internal bool CanCut;
         internal float LastMove;

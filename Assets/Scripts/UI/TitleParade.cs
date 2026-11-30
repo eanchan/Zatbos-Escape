@@ -125,6 +125,8 @@ namespace LetterPlatformer.UI
         {
             float dt = Time.unscaledDeltaTime, t = Time.unscaledTime;
             int boil = Mathf.FloorToInt(t / ArtRig.BoilSeconds) % 2;
+            int beatNow = Mathf.FloorToInt(t / ArtRig.BeatSeconds);
+            if (beatNow != _lastBeat) { _lastBeat = beatNow; _shownBoil = -1; }
 
             foreach (var (nf, phase) in _numbers)
             {
@@ -187,7 +189,7 @@ namespace LetterPlatformer.UI
             _flip = 0f;
         }
 
-        private int _shownBoil = -1;
+        private int _shownBoil = -1, _lastBeat = -1;
 
         private void SetBoil(int boil)
         {
@@ -202,7 +204,14 @@ namespace LetterPlatformer.UI
                 }
             }
             foreach (Figure g in _ghosts) Apply(g);
-            foreach (var (nf, _) in _numbers) Apply(nf);
+            // Numbers: Nami's rhythm (normal, normal, normal, gnash/flap/blink, normal, gnash/flap/blink, normal).
+            int beat = Mathf.FloorToInt(Time.unscaledTime / ArtRig.BeatSeconds) % ArtRig.Rhythm.Length;
+            foreach (var (nf, _) in _numbers)
+                for (int i = 0; i < nf.Layers.Length; i++)
+                {
+                    Sprite[][] frames = nf.Set.Layers[i].Frames;
+                    nf.Layers[i].sprite = frames[Mathf.Min(ArtRig.Rhythm[beat], frames.Length - 1)][boil];
+                }
             if (_walker != null) Apply(_walker);
         }
     }
