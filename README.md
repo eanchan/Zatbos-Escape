@@ -22,7 +22,7 @@ Getting from the start to the exit is the puzzle, and the numbers are out to sto
 | Move | arrows / A D |
 | Jump | space |
 | Shift | Shift / X |
-| Restart the screen | R |
+| Restart the level | R |
 | Pause | Esc |
 
 The game includes a level editor (title screen → **level editor**, or F1 mid-level). Levels are plain text files.
@@ -30,7 +30,7 @@ The game includes a level editor (title screen → **level editor**, or F1 mid-l
 ## Credits
 
 - Art: Nami Liu
-- Levels: the team (Nami's remixes of 01–05 and level 33)
+- Levels: the team (Nami's level 33, ragebait; her remixes of 01–05 are in `LevelArchive/nami_remix`)
 - Code, rules and tools: Ean Chan
 - Fonts: Space Mono and Poppins (SIL Open Font License)
 

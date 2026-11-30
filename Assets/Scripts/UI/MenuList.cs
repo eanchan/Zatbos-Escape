@@ -5,6 +5,7 @@ using LetterPlatformer.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace LetterPlatformer.UI
 {
@@ -32,6 +33,9 @@ namespace LetterPlatformer.UI
         private InputAction _up, _down, _left, _right, _confirm, _back, _click;
         private int _index;
         private float _shownAt;
+        // A crossword clue card behind the items: white paper, ink edge, the selected row highlighted yellow.
+        private Image _edge, _card, _highlight;
+        private const float Pad = 22f;
 
         public void Configure(TMP_FontAsset f, float size, float lineSpacing, float lineWidth = 900f)
         {
@@ -41,6 +45,43 @@ namespace LetterPlatformer.UI
             width = lineWidth;
             foreach (var t in _texts) if (t != null) Destroy(t.gameObject);
             _texts.Clear();
+        }
+
+        private Image Panel(string name, Color c)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            go.transform.SetAsFirstSibling();
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            var img = go.AddComponent<Image>();
+            img.color = c;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private void LayoutCard()
+        {
+            if (_card == null)
+            {
+                _highlight = Panel("Highlight", Crossword.Selected);
+                _card = Panel("Card", Color.white);
+                _edge = Panel("Edge", Crossword.Ink);
+            }
+            bool on = Visible && _items.Count > 0;
+            _edge.enabled = _card.enabled = _highlight.enabled = on;
+            if (!on) return;
+            float w = 0f;
+            for (int i = 0; i < _items.Count; i++) w = Mathf.Max(w, _texts[i].GetPreferredValues(_texts[i].text).x);
+            w = Mathf.Min(width, w + 2f * Pad + 40f);
+            float h = _items.Count * spacing + 2f * Pad;
+            ((RectTransform)_card.transform).sizeDelta = new Vector2(w, h);
+            ((RectTransform)_card.transform).anchoredPosition = new Vector2(0f, Pad);
+            ((RectTransform)_edge.transform).sizeDelta = new Vector2(w + 6f, h + 6f);
+            ((RectTransform)_edge.transform).anchoredPosition = new Vector2(0f, Pad + 3f);
+            ((RectTransform)_highlight.transform).sizeDelta = new Vector2(w - 2f * Pad + 20f, spacing);
+            ((RectTransform)_highlight.transform).anchoredPosition = new Vector2(0f, -_index * spacing);
         }
 
         public bool Visible { get; private set; }
@@ -91,6 +132,7 @@ namespace LetterPlatformer.UI
             Visible = visible;
             gameObject.SetActive(true);
             foreach (var t in _texts) t.enabled = visible;
+            LayoutCard();
             if (visible)
             {
                 _shownAt = Time.unscaledTime;
@@ -163,7 +205,7 @@ namespace LetterPlatformer.UI
 
             // Pulse the selection.
             if (_index < _texts.Count)
-                _texts[_index].transform.localScale = Vector3.one * (1.04f + 0.02f * Mathf.Sin(Time.unscaledTime * 6f));
+                _texts[_index].transform.localScale = Vector3.one * (1.02f + 0.01f * Mathf.Sin(Time.unscaledTime * 6f));
         }
 
         private void Refresh()
@@ -172,10 +214,11 @@ namespace LetterPlatformer.UI
             {
                 bool on = i == _index;
                 string label = _items[i].Label();
-                _texts[i].text = on ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Accent)}>></color>  {label}  <color=#{ColorUtility.ToHtmlStringRGB(Palette.Accent)}><</color>" : label;
-                _texts[i].color = on ? Palette.Text : new Color(Palette.Text.r, Palette.Text.g, Palette.Text.b, 0.55f);
+                _texts[i].text = label;
+                _texts[i].color = on ? Crossword.Ink : Palette.WithAlpha(Crossword.Ink, 0.7f);
                 _texts[i].transform.localScale = Vector3.one;
             }
+            LayoutCard();
         }
 
         private TMP_Text MakeText(int i)

@@ -12,6 +12,8 @@ namespace LetterPlatformer.UI
     public static class Crossword
     {
         public static readonly Color Ink = new Color(0.13f, 0.13f, 0.15f);
+        /// <summary>The selected square / row: crossword-app yellow.</summary>
+        public static readonly Color Selected = new Color(1f, 0.86f, 0.42f);
 
         public sealed class Square
         {

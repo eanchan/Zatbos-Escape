@@ -230,7 +230,6 @@ namespace LetterPlatformer.Game
             {
                 new MenuList.Item { Label = () => "resume", Confirm = Resume },
                 new MenuList.Item { Label = () => "restart level  (R)", Confirm = () => { World.RestartLevel(); BeginPlay(); } },
-                new MenuList.Item { Label = () => "restart level", Confirm = () => StartLevel(LevelIndex) },
                 _custom != null
                     ? new MenuList.Item { Label = () => "custom levels", Confirm = ShowCustomLevels }
                     : new MenuList.Item { Label = () => "level select", Confirm = () => ShowLevelSelect(State.Paused) },

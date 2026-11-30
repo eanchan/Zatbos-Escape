@@ -19,8 +19,8 @@ namespace LetterPlatformer.Editor
     public static class ProjectSetup
     {
         public const string MainScenePath = "Assets/Scenes/Main.unity";
-        // Placeholder: TMP's default font until the art direction is decided (Space Mono is GLYPH WAR's).
-        public const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        // Space Mono Bold (OFL): typewriter / crossword-clue look; LiberationSans is its fallback for anything it lacks.
+        public const string FontPath = "Assets/Fonts/SpaceMono-Bold SDF.asset";
         public const string AudioLibraryPath = "Assets/Audio/AudioLibrary.asset";
         public const string MaterialPath = "Assets/Materials/SpriteUnlit.mat";
 
@@ -86,6 +86,7 @@ namespace LetterPlatformer.Editor
             {
                 PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; // itch serves it without headers
                 PlayerSettings.WebGL.decompressionFallback = false;
+                PlayerSettings.WebGL.template = "PROJECT:Fit"; // Assets/WebGLTemplates/Fit: scales to any window at 16:9
             }
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
