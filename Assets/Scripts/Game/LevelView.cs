@@ -85,6 +85,7 @@ namespace LetterPlatformer.Game
         private readonly List<SpriteRenderer> _shots = new List<SpriteRenderer>();
         private readonly List<(TextMeshPro text, int after, bool reach)> _notes = new List<(TextMeshPro, int, bool)>();
         private readonly List<float> _noteFade = new List<float>();
+        private readonly List<SpriteRenderer[]> _noteBacks = new List<SpriteRenderer[]>();
         private int _playerShownTilt;
         private Vector2 _prevPlayer;
         private Vector2[] _prevCrates = Array.Empty<Vector2>(), _prevHazards = Array.Empty<Vector2>();
@@ -156,11 +157,12 @@ namespace LetterPlatformer.Game
             }
             _notes.Clear();
             _noteFade.Clear();
+            _noteBacks.Clear();
             foreach (LevelNote n in level.Notes)
             {
                 // Sized to the screen (0.75 tiles on a big 32×18 screen), shrunk and nudged to stay inside it.
                 float h = 0.75f * level.ScreenH / LevelData.BigScreenHeight;
-                TextMeshPro t = Glyphs.Text(_cellsRoot, "Note", n.Text, n.Position, h, Palette.WithAlpha(Palette.FieldText, 0.75f), _font, 1);
+                TextMeshPro t = Glyphs.Text(_cellsRoot, "Note", n.Text, n.Position, h, UI.Crossword.Ink, _font, 3);
                 t.characterSpacing = 2f;
                 t.ForceMeshUpdate();
                 float maxW = level.ScreenW - 1f, w = t.preferredWidth;
@@ -169,6 +171,13 @@ namespace LetterPlatformer.Game
                 var p = (Vector2)t.transform.localPosition;
                 p.x = Mathf.Clamp(p.x, left + 0.5f + w * 0.5f, left + level.ScreenW - 0.5f - w * 0.5f);
                 t.transform.localPosition = p;
+                // A clue strip: white paper with an ink edge behind the words, so they read over anything.
+                var size = new Vector2(w + 0.5f, h * 1.4f * t.fontSize / (h * 10f));
+                _noteBacks.Add(new[]
+                {
+                    Glyphs.Quad(t.transform, "Edge", Vector2.zero, size + new Vector2(0.08f, 0.08f), UI.Crossword.Ink, _mat, 1),
+                    Glyphs.Quad(t.transform, "Paper", Vector2.zero, size, Color.white, _mat, 2),
+                });
                 _notes.Add((t, n.AfterShifts, n.HasReach));
                 _noteFade.Add(n.HasReach ? 0f : 1f);
             }
@@ -190,6 +199,12 @@ namespace LetterPlatformer.Game
             SnapInterpolation();
             Render(1f);
             if (_rig != null) _rig.Build(level, World.Screen);
+        }
+
+        private void SetNoteAlpha(int i, float a)
+        {
+            _notes[i].text.alpha = a;
+            foreach (SpriteRenderer sr in _noteBacks[i]) sr.color = Palette.WithAlpha(sr.color, a);
         }
 
         private void Update()
@@ -603,11 +618,11 @@ namespace LetterPlatformer.Game
                 var (text, after, reach) = _notes[i];
                 if (text == null) continue;
                 if (NotesHidden) { text.gameObject.SetActive(false); continue; }
-                if (!reach) { text.gameObject.SetActive(after == stage); continue; }
+                if (!reach) { text.gameObject.SetActive(after == stage); SetNoteAlpha(i, 1f); continue; }
                 bool on = after <= World.Shifts && World.NoteReached(i);
                 _noteFade[i] = Mathf.MoveTowards(_noteFade[i], on ? 1f : 0f, Time.unscaledDeltaTime * 2.5f);
                 text.gameObject.SetActive(_noteFade[i] > 0f);
-                text.alpha = 0.75f * _noteFade[i];
+                SetNoteAlpha(i, _noteFade[i]);
                 float pop = 1f + 0.15f * (1f - _noteFade[i]);
                 text.transform.localScale = new Vector3(pop, pop, 1f);
             }

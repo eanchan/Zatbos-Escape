@@ -1,39 +1,25 @@
-# spring up into the shift (wound), drop down under the crate hallway, wait for the 7 over the roofed crate and
-# fire it into the roof; spring back up, over the wall onto the crates, up the gap and over to the exit.
+# squish: spring up through the shift (wound), drop from the bridge, wait under the crate hallway for the 7,
+# fire its crate into the roof, spring back up and over the wall onto the crates, along to the exit.
 hold right
-until x > 2.9
+until x > 3.4
 hold none
-until grounded
-wait 0.1
+wait 2.0
 hold right
-until x > 4.0
+wait 0.25
 hold none
 down on
 wait 0.5
 down off
 hold right
-until x > 8.3
+until x > 10.0
 hold none
-wait 3.0
+wait 0.55
 shift
-wait 1.0
+wait 1.5
 hold left
-until x < 3.6
+until x < 3.9
 hold none
-until y > 6.5
-hold right
-until x > 7.4
-hold none
-until grounded
-hold right
-until x > 10.2
-hold none
-wait 0.1
-jump 0.5
-until y > 6.3
-hold right
-until grounded
-hold none
-wait 0.1
+wait 1.6
 jump 0.5
 hold right
+until x > 14

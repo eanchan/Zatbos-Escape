@@ -1,0 +1,16 @@
+title: wind up
+start: z
+note 4 2: ↑ winds z up: squat and ready
+note 4 3: only a wound-up z fits under =
+note 4 2 after 1: SHIFT lets the spring go
+note 4 3 after 1: then it settles back into z
+---
+################
+#......##..+.>.#
+#.##.......#.#.#
+#....#.#___#...#
+##...#.#...#++##
+##.....#......!#
+##.#.#.#&&##..##
+#*.!.===__#....#
+################

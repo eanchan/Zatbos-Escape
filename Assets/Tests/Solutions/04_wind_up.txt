@@ -1,46 +1,19 @@
-# wound by the shift, under the low ceiling: fire the crates up the shaft. Up into the corridor, over the gap to the
-# far shift, drop into the room below, jump and let go under the cracks; back up and climb to the exit.
+# wind up: wound by the shift, under the low ceiling, fire the crates up the shaft; jump up into the corridor,
+# wound again at its end, burst the cracks from below, hop up to the exit.
 hold right
-until x > 9.6
+until x > 9.7
 hold none
 wait 0.3
 shift
 wait 1.5
 jump 0.5
 hold right
-until x > 11.3
-until grounded
+until x > 14.2
 hold left
-until x < 12.0
-hold right
-until x > 12.6
-jump 0.5
-until x > 14.0
-until grounded
-hold left
-until x < 13.4
+until x < 13.0
 hold none
-until grounded
-hold right
-until x > 12.95
-hold none
-wait 0.1
-jump 0.6
-until y > 3.2
+wait 0.3
 shift
 wait 1.5
-hold left
-until x < 12.0
-hold right
-until x > 12.6
-jump 0.5
-until grounded
-hold left
-until x < 13.4
 jump 0.5
 hold right
-until grounded
-hold none
-wait 0.1
-jump 0.5
-hold left

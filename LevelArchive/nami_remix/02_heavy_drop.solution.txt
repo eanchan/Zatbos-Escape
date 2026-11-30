@@ -1,0 +1,19 @@
+# hop the pit and the step, jump into the shift: A drops through the cracks; the 9 charges: tip left, fire, walk home
+hold right
+wait 0.05
+jump 0.4
+until x > 5.5
+jump 0.4
+until x > 10.6
+jump 0.5
+until form A
+hold none
+until grounded
+frames 33 left
+hold none
+wait 0.8
+shift
+wait 0.6
+hold left
+until x < 2.6
+jump 0.4
