@@ -1,9 +1,7 @@
 # drop it: as A, shoot the crate down the hole; it squashes the spike it lands on and becomes a stepping stone.
 hold right
 until x > 1.6
-jump 0.5            # onto the step
-until x > 3.6
-jump 0.5            # up to the upper room
+jump 0.5            # onto the step and up to the upper room
 until form A        # the shift
 hold none
 wait 0.3

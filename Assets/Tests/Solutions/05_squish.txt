@@ -1,7 +1,7 @@
 # squish: spring up through the shift (wound), drop from the bridge, wait under the crate hallway for the 7,
 # fire its crate into the roof, spring back up and over the wall onto the crates, along to the exit.
 hold right
-until x > 3.4
+until x > 3.3
 hold none
 wait 2.0
 hold right

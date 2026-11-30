@@ -64,7 +64,7 @@ namespace LetterPlatformer.Game
         private Image _restartBg;
         private static readonly Color RestartChipColor = Palette.WithAlpha(Palette.Background, 0.82f);
         /// <summary>Stand still this long and the restart chip starts nudging you.</summary>
-        public const float IdleNudgeSeconds = 5f;
+        public const float IdleNudgeSeconds = 8f;
         private float _idleSince;
         private Vector2 _idlePos;
         private int _idleShifts;
@@ -139,7 +139,7 @@ namespace LetterPlatformer.Game
                         DebugCompleteLevel();
                     else if (EditorAvailable && Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
                         OpenEditor(World?.Level.Id, World);
-                    else if (RestartChipClicked()) World?.RestartScreen();
+                    else if (RestartChipClicked()) World?.RestartLevel();
                     UpdateHud();
                     UpdateRestartChip();
                     break;
@@ -229,7 +229,7 @@ namespace LetterPlatformer.Game
             ShowMenu(new List<MenuList.Item>
             {
                 new MenuList.Item { Label = () => "resume", Confirm = Resume },
-                new MenuList.Item { Label = () => "restart screen  (R)", Confirm = () => { World.RestartScreen(); BeginPlay(); } },
+                new MenuList.Item { Label = () => "restart level  (R)", Confirm = () => { World.RestartLevel(); BeginPlay(); } },
                 new MenuList.Item { Label = () => "restart level", Confirm = () => StartLevel(LevelIndex) },
                 _custom != null
                     ? new MenuList.Item { Label = () => "custom levels", Confirm = ShowCustomLevels }
@@ -552,7 +552,7 @@ namespace LetterPlatformer.Game
 
         /// <summary>
         /// The restart chip, normally calm. Stand still for <see cref="IdleNudgeSeconds"/> and it nudges you: every
-        /// 1.5 s it gives a little shake and swell, goes bold and asks "stuck?". Any movement calms it again.
+        /// 2.5 s it gives a small shake and swell, goes bold and asks "stuck?". Any movement calms it again.
         /// </summary>
         private void UpdateRestartChip()
         {
@@ -566,14 +566,14 @@ namespace LetterPlatformer.Game
             }
             float idle = IdleSeconds - IdleNudgeSeconds;
             bool nudging = idle >= 0f;
-            float beat = nudging ? Mathf.Repeat(idle, 1.5f) : 9f;
+            float beat = nudging ? Mathf.Repeat(idle, 2.5f) : 9f;
             float kick = Mathf.Clamp01(1f - beat / 0.45f); // 1 → 0 over the first 0.45 s of each beat
-            float wobble = Mathf.Sin(beat * 42f) * 7f * kick;
-            float scale = 1f + 0.14f * kick + (nudging ? 0.04f : 0f);
+            float wobble = Mathf.Sin(beat * 36f) * 2.5f * kick;
+            float scale = 1f + 0.05f * kick;
             _restartChip.localRotation = Quaternion.Euler(0f, 0f, wobble);
             _restartChip.localScale = new Vector3(scale, scale, 1f);
-            _restartBg.color = nudging ? Color.Lerp(RestartChipColor, Palette.WithAlpha(Palette.Accent, 0.35f), 0.4f + 0.6f * kick) : RestartChipColor;
-            string label = nudging ? "<b>stuck? restart</b>" : "restart";
+            _restartBg.color = nudging ? Color.Lerp(RestartChipColor, Palette.WithAlpha(Palette.Accent, 0.35f), 0.25f + 0.35f * kick) : RestartChipColor;
+            string label = nudging ? "stuck? restart" : "restart";
             if (_hudRestart.text != label) _hudRestart.text = label;
             _restartChip.sizeDelta = new Vector2(nudging ? 420f : 300f, 92f);
         }

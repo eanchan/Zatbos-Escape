@@ -86,7 +86,7 @@ namespace LetterPlatformer.Sim
             if (checkpoint)
             {
                 _pendingCheckpoint = false;
-                _checkpoint = TakeSnapshot();
+                _checkpoint = _levelStart = TakeSnapshot();
             }
         }
 
@@ -108,8 +108,10 @@ namespace LetterPlatformer.Sim
         {
             Snapshot now = Map(src.TakeSnapshot(), src, offset);
             Snapshot checkpoint = Map(src._checkpoint, src, offset);
+            Snapshot start = Map(src._levelStart, src, offset);
             Restore(now);
             _checkpoint = checkpoint;
+            _levelStart = start;
 
             Player s = src.Player, p = Player;
             p.VX = s.VX; p.VY = s.VY;

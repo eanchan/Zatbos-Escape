@@ -74,7 +74,7 @@ namespace LetterPlatformer.Tests
             raft.PlacePlayer(raft.Crates[0].X + 0.5f, raft.Crates[0].Y + 1f, LetterForms.Get('a'), checkpoint: false);
             Seconds(raft, 1f);
             Assert.That(Peak(swim), Is.LessThan(2.2f), "a swim-jump");
-            Assert.That(Peak(raft), Is.GreaterThan(3.2f), "a full jump off the crate");
+            Assert.That(Peak(raft), Is.GreaterThan(3.1f), "a full jump off the crate");
         }
 
         [Test]

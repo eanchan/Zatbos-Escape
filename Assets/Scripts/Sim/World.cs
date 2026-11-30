@@ -84,8 +84,10 @@ namespace LetterPlatformer.Sim
             Player.X = level.Start.x + 0.5f;
             Player.Y = level.Start.y;
             Screen = level.ScreenOf(Player.Center);
-            _checkpoint = TakeSnapshot();
+            _checkpoint = _levelStart = TakeSnapshot();
         }
+
+        private Snapshot _levelStart;
 
         public TileType Tile(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height ? _tiles[y * Width + x] : TileType.Empty;
         public IReadOnlyList<Vector2Int> Plates => _plates;
@@ -123,7 +125,7 @@ namespace LetterPlatformer.Sim
 
             if (input.RestartPressed)
             {
-                Restore(_checkpoint);
+                RestartLevel();
                 return;
             }
 
@@ -165,6 +167,15 @@ namespace LetterPlatformer.Sim
 
         /// <summary>Restart from the last checkpoint (screen entry), restoring crates, cracked tiles and hazards.</summary>
         public void RestartScreen() => Restore(_checkpoint);
+
+        /// <summary>Restart (R): back to the very start of the level, every screen reset.</summary>
+        public void RestartLevel()
+        {
+            Restore(_levelStart);
+            _checkpoint = _levelStart;
+            _pendingCheckpoint = false;
+            Screen = Level.ScreenOf(Player.Center);
+        }
 
         // ---------------------------------------------------------------- player
 
@@ -288,7 +299,7 @@ namespace LetterPlatformer.Sim
             float maxFall = heavyWater ? 4f : floating ? FloatMaxSpeed * 2f : f.MaxFall;
             if (wall != 0 && Mathf.Sign(move) == wall && p.VY < -3f) p.VY = -3f;
             p.VY = Mathf.Max(p.VY, -maxFall);
-            if (f.Glide && input.JumpHeld && !floating) p.VY = Mathf.Max(p.VY, -f.GlideFall);
+            if (f.Glide && !floating) p.VY = Mathf.Max(p.VY, -f.GlideFall);
 
             var ctx = new MoveCtx { IsPlayer = true, DropThrough = input.Down };
 
@@ -367,7 +378,7 @@ namespace LetterPlatformer.Sim
                         if (!wasGrounded)
                         {
                             Emit(SimEventType.Land, p.Center, impact);
-                            if (f.Glide && impact > 2f) TryChangeForm(LetterForms.Get(char.ToLowerInvariant(f.Glyph)), true); // T lands as t (not just settling after growing)
+                            if (f.Glide && impact > 1f) TryChangeForm(LetterForms.Get(char.ToLowerInvariant(f.Glyph)), true); // T lands as t (not just settling after growing)
                         }
                     }
                 }
@@ -391,6 +402,7 @@ namespace LetterPlatformer.Sim
             bool wasInWater = p.InWater;
             p.InUpdraft = false;
             char station = '\0';
+            Vector2Int stationCell = default;
             int x0 = Mathf.FloorToInt(b.MinX + Eps), x1 = Mathf.FloorToInt(b.MaxX - Eps);
             int y0 = Mathf.FloorToInt(b.MinY + Eps), y1 = Mathf.FloorToInt(b.MaxY - Eps);
             for (int y = y0; y <= y1; y++)
@@ -417,6 +429,7 @@ namespace LetterPlatformer.Sim
                         break;
                     case TileType.Station:
                         station = Level.GlyphAt(x, y);
+                        stationCell = new Vector2Int(x, y);
                         break;
                     case TileType.Pickup:
                         if (!p.Form.IsUpper && Collect(x, y)) return;
@@ -431,7 +444,12 @@ namespace LetterPlatformer.Sim
             if (station != '\0' && station != p.Form.Family)
             {
                 LetterForm target = LetterForms.WithFamily(p.Form, station);
-                if (target != null && TryChangeForm(target, false)) Emit(SimEventType.Station, p.Center, station);
+                if (target != null && TryChangeForm(target, false))
+                {
+                    // One use: the ghost letter is used up, like a pickup.
+                    _tiles[stationCell.y * Width + stationCell.x] = TileType.Empty;
+                    Emit(SimEventType.Station, p.Center, station);
+                }
             }
 
             if (p.Y < -KillPlaneMargin) Die();

@@ -59,7 +59,7 @@ namespace LetterPlatformer.Tests
         }
 
         [Test]
-        public void THoldingJumpGlidesFurther()
+        public void TAlwaysGlides()
         {
             string[] map =
             {
@@ -85,8 +85,10 @@ namespace LetterPlatformer.Tests
                 for (int i = 0; i < 600 && !(w.Player.Grounded && w.Player.Y < 2f); i++) w.Step(input);
                 return w.Player.X;
             }
+            // T always glides, held or not.
             float drop = Land(false), glide = Land(true);
-            Assert.That(glide, Is.GreaterThan(drop + 6f), $"drop {drop}, glide {glide}");
+            Assert.That(drop, Is.GreaterThan(14f), $"drop {drop}");
+            Assert.That(glide, Is.EqualTo(drop).Within(0.01f));
         }
 
         [Test]
