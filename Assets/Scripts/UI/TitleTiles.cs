@@ -37,6 +37,8 @@ namespace LetterPlatformer.UI
                 bool gap = word[i] == ' ';
                 Crossword.SetFilled(s, gap);
                 s.Letter.text = gap ? "" : word[i].ToString();
+                // The letters with characters (z a t b o) are drawn as the characters themselves.
+                if (!gap && (word.IndexOf(' ') < 0 || i < word.IndexOf(' ')) && word.StartsWith("zatbo") && "zatbo".IndexOf(word[i]) >= 0 && TitleParade.ArtIn(s.Rect, word[i], size * 0.62f) != null) s.Letter.text = "";
                 bool wordStart = !gap && (i == 0 || word[i - 1] == ' ');
                 s.Number.text = wordStart ? (++clue).ToString() : "";
                 s.Rect.gameObject.AddComponent<CanvasGroup>();

@@ -49,14 +49,36 @@ namespace LetterPlatformer.Game
         public static string KeyFor(char c) =>
             (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') ? c.ToString() : c >= 'A' && c <= 'Z' ? "upper_" + char.ToLowerInvariant(c) : null;
 
+        /// <summary>Prefix a key with this for a pencil-grey copy of the art (station ghosts).</summary>
+        public const string GreyPrefix = "grey/";
+
+        /// <summary>A pencil-grey copy: outlines mid grey, fills lighter, whites stay white.</summary>
+        private static Texture2D Greyed(Texture2D src)
+        {
+            Color32[] px = src.GetPixels32();
+            for (int i = 0; i < px.Length; i++)
+            {
+                Color32 c = px[i];
+                float l = (0.3f * c.r + 0.59f * c.g + 0.11f * c.b) / 255f;
+                byte g = (byte)(255f * Mathf.Clamp01(0.42f + 0.58f * l + (l < 0.1f ? -0.12f : 0.1f)));
+                px[i] = new Color32(g, g, (byte)Mathf.Min(255, g + 6), c.a);
+            }
+            var t = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false) { name = src.name, filterMode = src.filterMode };
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        }
+
         public static bool Has(string key) => key != null && Get(key) != null;
 
         public static Set Get(string key)
         {
             if (key == null) return null;
             if (Sets.TryGetValue(key, out Set set)) return set;
-            Texture2D[] texs = Resources.LoadAll<Texture2D>("Art/" + key);
+            bool grey = key.StartsWith(GreyPrefix, System.StringComparison.Ordinal);
+            Texture2D[] texs = Resources.LoadAll<Texture2D>("Art/" + (grey ? key.Substring(GreyPrefix.Length) : key));
             if (texs.Length == 0) return Sets[key] = null;
+            if (grey) texs = System.Array.ConvertAll(texs, Greyed);
             System.Array.Sort(texs, (a, b) => string.CompareOrdinal(a.name, b.name));
             // Group animation frames ("1_main_f1", "1_main_f2") into one layer.
             var groups = new List<List<Texture2D>>();

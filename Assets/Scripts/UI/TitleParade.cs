@@ -14,7 +14,7 @@ namespace LetterPlatformer.UI
     {
         private const string Word = "ZATBO";
         private const float Spacing = 290f, Baseline = 50f, CapHeight = 160f, SmallHeight = 80f, WalkSpeed = 260f;
-        private static readonly Color Ghost = new Color(1f, 1f, 1f, 0.35f);
+        private static readonly Color Ghost = new Color(1f, 1f, 1f, 0.8f);
 
         private sealed class Figure
         {
@@ -46,7 +46,7 @@ namespace LetterPlatformer.UI
         {
             for (int i = 0; i < Word.Length; i++)
             {
-                Figure g = Make(Word[i], CapHeight);
+                Figure g = Make(Word[i], CapHeight * 0.8f, true);
                 if (g == null) continue;
                 Place(g, SpotX(i), Ghost);
                 _ghosts.Add(g);
@@ -78,12 +78,15 @@ namespace LetterPlatformer.UI
             foreach (Figure g in _ghosts) g.Root.gameObject.SetActive(true);
         }
 
-        private Figure Make(char glyph, float height)
+        private Figure Make(char glyph, float height, bool grey = false) => Build(transform, glyph, height, grey);
+
+        /// <summary>A character's art as stacked UI images, sized so its ink is <paramref name="height"/> tall.</summary>
+        private static Figure Build(Transform parent, char glyph, float height, bool grey)
         {
-            CharacterArt.Set set = CharacterArt.Get(CharacterArt.KeyFor(glyph));
+            CharacterArt.Set set = CharacterArt.Get((grey ? CharacterArt.GreyPrefix : "") + CharacterArt.KeyFor(glyph));
             if (set == null) return null;
             var go = new GameObject("Figure " + glyph, typeof(RectTransform));
-            go.transform.SetParent(transform, false);
+            go.transform.SetParent(parent, false);
             var rt = (RectTransform)go.transform;
             // The art is a square texture; size it so the ink (the body rect) is `height` tall.
             float side = height / Mathf.Max(0.1f, set.Body.height);
@@ -105,6 +108,16 @@ namespace LetterPlatformer.UI
                 f.Layers[i] = img;
             }
             return f;
+        }
+
+        /// <summary>A character's art centred in <paramref name="parent"/>, its ink <paramref name="height"/> tall (null if no art).</summary>
+        public static RectTransform ArtIn(Transform parent, char glyph, float height)
+        {
+            Figure f = Build(parent, glyph, height, false);
+            if (f == null) return null;
+            float side = f.Root.sizeDelta.y;
+            f.Root.anchoredPosition = -f.Set.Body.center * side;
+            return f.Root;
         }
 
         /// <summary>Stand <paramref name="f"/> on the baseline at <paramref name="x"/>.</summary>

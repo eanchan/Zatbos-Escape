@@ -145,9 +145,9 @@ namespace LetterPlatformer.Game
                     // A ghost of the letter you'd become: see-through, bobbing; used up when you take it.
                     var holder = new GameObject("Ghost").transform;
                     holder.SetParent(tr, false);
-                    ArtRig ghost = CharacterArt.Build(holder, CharacterArt.KeyFor(glyph), mat, 4);
-                    ghost.Fit(center, Vector2.one * 0.85f);
-                    ghost.SetColor(new Color(1f, 1f, 1f, 0.45f));
+                    ArtRig ghost = CharacterArt.Build(holder, CharacterArt.GreyPrefix + CharacterArt.KeyFor(glyph), mat, 4);
+                    ghost.Fit(center + new Vector2(0f, -0.08f), Vector2.one * 0.62f);
+                    ghost.SetColor(new Color(1f, 1f, 1f, 0.85f));
                     built.Ghost = holder;
                     break;
                 case TileType.Solid:
@@ -207,15 +207,43 @@ namespace LetterPlatformer.Game
             return built;
         }
 
-        // One crack pattern for every cracked cell, in cell units: it leaves each edge where the next cell's picks up,
-        // so a wall of cracked cells reads as one long crack running through.
-        private static readonly Vector2[][] CrackLines =
+        // One crack pattern for every cracked cell, in cell units (it may repeat from cell to cell): a long squiggle top
+        // to bottom with a branch out each side, and short ones just coming in from the edges.
+        private static Vector2[][] _crackLines;
+
+        private static Vector2[][] CrackLines => _crackLines ??= MakeCracks();
+
+        private static Vector2[][] MakeCracks()
         {
-            new[] { new Vector2(0.45f, 1f), new Vector2(0.58f, 0.74f), new Vector2(0.4f, 0.5f), new Vector2(0.6f, 0.24f), new Vector2(0.45f, 0f) },
-            new[] { new Vector2(0f, 0.4f), new Vector2(0.22f, 0.46f), new Vector2(0.4f, 0.5f) },
-            new[] { new Vector2(0.58f, 0.74f), new Vector2(0.8f, 0.56f), new Vector2(1f, 0.4f) },
-            new[] { new Vector2(0.6f, 0.24f), new Vector2(0.75f, 0.14f) },
-        };
+            var rng = new System.Random(7);
+            float J(float a) => ((float)rng.NextDouble() - 0.5f) * 2f * a;
+            Vector2[] Squiggle(Vector2 from, Vector2 to, int n, float wobble)
+            {
+                var pts = new Vector2[n + 1];
+                Vector2 d = to - from, side = new Vector2(-d.y, d.x).normalized;
+                for (int i = 0; i <= n; i++)
+                {
+                    float k = i / (float)n;
+                    pts[i] = from + d * k + (i == 0 || i == n ? Vector2.zero : side * J(wobble));
+                }
+                return pts;
+            }
+            Vector2[] main = Squiggle(new Vector2(0.42f, 1f), new Vector2(0.52f, 0f), 9, 0.07f);
+            return new[]
+            {
+                main,
+                Squiggle(main[3], new Vector2(1f, 0.55f), 5, 0.05f),
+                Squiggle(main[6], new Vector2(0f, 0.3f), 5, 0.05f),
+                Squiggle(main[5], new Vector2(0.72f, 0.36f), 3, 0.03f),
+                // Short ones from the edges.
+                Squiggle(new Vector2(0f, 0.82f), new Vector2(0.2f, 0.74f), 3, 0.03f),
+                Squiggle(new Vector2(1f, 0.9f), new Vector2(0.84f, 0.8f), 3, 0.03f),
+                Squiggle(new Vector2(0.15f, 0f), new Vector2(0.24f, 0.17f), 3, 0.03f),
+                Squiggle(new Vector2(0.86f, 1f), new Vector2(0.78f, 0.86f), 2, 0.02f),
+                Squiggle(new Vector2(1f, 0.16f), new Vector2(0.86f, 0.1f), 3, 0.03f),
+                Squiggle(new Vector2(0.08f, 1f), new Vector2(0.14f, 0.88f), 2, 0.02f),
+            };
+        }
 
         /// <summary>Light crack lines right across a cracked cell.</summary>
         private static void Cracks(Transform tr, int x, int y, Material mat)
@@ -226,7 +254,7 @@ namespace LetterPlatformer.Game
                 for (int i = 0; i + 1 < line.Length; i++)
                 {
                     Vector2 p = o + line[i], q = o + line[i + 1], d = q - p;
-                    SpriteRenderer seg = Glyphs.Quad(tr, "Crack", (p + q) * 0.5f, new Vector2(0.035f, d.magnitude + 0.02f), ink, mat, 1);
+                    SpriteRenderer seg = Glyphs.Quad(tr, "Crack", (p + q) * 0.5f, new Vector2(0.03f, d.magnitude + 0.015f), ink, mat, 1);
                     seg.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f);
                 }
         }
