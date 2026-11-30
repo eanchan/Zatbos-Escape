@@ -6,13 +6,13 @@ using UnityEngine.UI;
 namespace LetterPlatformer.UI
 {
     /// <summary>
-    /// The title screen's little show: the ghost capitals Z A T B O stand in a row, and a letter walks along it, turning
-    /// into each capital as it reaches its ghost (card-flip), then shrinking to the next one's lowercase and walking on.
-    /// The numbers hang around the edges, bobbing. Built from the characters' art as UI images.
+    /// The title screen's little show: pencil-grey ghosts of z a t b o stand in a row, and Zatbo walks along it, turning
+    /// into each letter as he reaches its ghost (card-flip) and walking on as it. The numbers hang around the edges,
+    /// bobbing in Nami's gnash/flap/blink rhythm. Built from the characters' art as UI images.
     /// </summary>
     public sealed class TitleParade : MonoBehaviour
     {
-        private const string Word = "ZATBO";
+        private const string Word = "zatbo";
         private const float Spacing = 290f, Baseline = 50f, CapHeight = 160f, SmallHeight = 80f, WalkSpeed = 260f;
         private static readonly Color Ghost = new Color(1f, 1f, 1f, 0.8f);
 
@@ -46,7 +46,7 @@ namespace LetterPlatformer.UI
         {
             for (int i = 0; i < Word.Length; i++)
             {
-                Figure g = Make(Word[i], CapHeight * 0.8f, true);
+                Figure g = Make(Word[i], SmallHeight * 1.4f, true);
                 if (g == null) continue;
                 Place(g, SpotX(i), Ghost);
                 _ghosts.Add(g);
@@ -74,7 +74,7 @@ namespace LetterPlatformer.UI
             _hold = 0f;
             _wait = 0f;
             _flip = -1f;
-            SetWalker(char.ToLowerInvariant(Word[0]));
+            SetWalker(Word[0]);
             foreach (Figure g in _ghosts) g.Root.gameObject.SetActive(true);
         }
 
@@ -110,16 +110,6 @@ namespace LetterPlatformer.UI
             return f;
         }
 
-        /// <summary>A character's art centred in <paramref name="parent"/>, its ink <paramref name="height"/> tall (null if no art).</summary>
-        public static RectTransform ArtIn(Transform parent, char glyph, float height)
-        {
-            Figure f = Build(parent, glyph, height, false);
-            if (f == null) return null;
-            float side = f.Root.sizeDelta.y;
-            f.Root.anchoredPosition = -f.Set.Body.center * side;
-            return f.Root;
-        }
-
         /// <summary>Stand <paramref name="f"/> on the baseline at <paramref name="x"/>.</summary>
         private static void Place(Figure f, float x, Color c)
         {
@@ -131,7 +121,7 @@ namespace LetterPlatformer.UI
         private void SetWalker(char glyph)
         {
             if (_walker != null) Destroy(_walker.Root.gameObject);
-            _walker = Make(glyph, char.IsUpper(glyph) ? CapHeight : SmallHeight);
+            _walker = Make(glyph, SmallHeight * 1.4f);
         }
 
         private void Update()
@@ -172,7 +162,7 @@ namespace LetterPlatformer.UI
                 {
                     // Done showing off: become the next letter's lowercase and walk on.
                     _ghosts[_next - 1].Root.gameObject.SetActive(true);
-                    Flip(_next < Word.Length ? char.ToLowerInvariant(Word[_next]) : char.ToLowerInvariant(Word[Word.Length - 1]));
+                    _flip = -1f;
                 }
             }
             else
