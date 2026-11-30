@@ -86,7 +86,8 @@ namespace LetterPlatformer.Editor
             {
                 PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled; // itch serves it without headers
                 PlayerSettings.WebGL.decompressionFallback = false;
-                PlayerSettings.WebGL.template = "PROJECT:Fit"; // Assets/WebGLTemplates/Fit: scales to any window at 16:9
+                PlayerSettings.WebGL.template = "PROJECT:Fit";
+                PlayerSettings.productName = "Zatbo's Escape"; // Assets/WebGLTemplates/Fit: scales to any window at 16:9
             }
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

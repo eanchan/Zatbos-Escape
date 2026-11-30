@@ -1,4 +1,4 @@
-# letter platformer (working title)
+# Zatbo's Escape
 
 A puzzle platformer about SHIFT, made for [GitHub Game Off 2026](https://itch.io/jam/game-off-2026) (theme: **SHIFT**).
 

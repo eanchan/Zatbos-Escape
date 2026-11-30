@@ -152,5 +152,5 @@ Notes from the designer (Nov 20, to do):
 Later:
 - Playtest pass (human): difficulty curve, notes wording.
 - More levels; a word-puzzle finale (letters on plates spell a word); bridges (`_`) and water still unused.
-- Name the game (title screen says "letter platformer").
+- ~~Name the game~~: Zatbo's Escape (Nov 30).
 - Art pass once the new art direction is decided (placeholder until then).

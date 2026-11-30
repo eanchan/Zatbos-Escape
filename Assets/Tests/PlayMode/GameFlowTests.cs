@@ -43,7 +43,7 @@ namespace LetterPlatformer.Tests
         {
             yield return Boot();
             Assert.That(GameRoot.Instance.Current, Is.EqualTo(GameRoot.State.Title));
-            StringAssert.Contains("letter", GameRoot.Instance.TitleText);
+            StringAssert.Contains("zatbo", GameRoot.Instance.TitleText);
             Assert.That(GameRoot.Instance.Menu.LabelAt(0), Is.EqualTo("start"), "no progress yet: start first");
         }
 

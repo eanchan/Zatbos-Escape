@@ -207,28 +207,28 @@ namespace LetterPlatformer.Game
             return built;
         }
 
-        /// <summary>A few dark crack lines across a cracked cell, a different pattern per cell.</summary>
+        // One crack pattern for every cracked cell, in cell units: it leaves each edge where the next cell's picks up,
+        // so a wall of cracked cells reads as one long crack running through.
+        private static readonly Vector2[][] CrackLines =
+        {
+            new[] { new Vector2(0.45f, 1f), new Vector2(0.58f, 0.74f), new Vector2(0.4f, 0.5f), new Vector2(0.6f, 0.24f), new Vector2(0.45f, 0f) },
+            new[] { new Vector2(0f, 0.4f), new Vector2(0.22f, 0.46f), new Vector2(0.4f, 0.5f) },
+            new[] { new Vector2(0.58f, 0.74f), new Vector2(0.8f, 0.56f), new Vector2(1f, 0.4f) },
+            new[] { new Vector2(0.6f, 0.24f), new Vector2(0.75f, 0.14f) },
+        };
+
+        /// <summary>Light crack lines right across a cracked cell.</summary>
         private static void Cracks(Transform tr, int x, int y, Material mat)
         {
-            var rng = new System.Random(x * 73856093 ^ y * 19349663);
-            float R() => (float)rng.NextDouble();
-            var ink = new Color(0.13f, 0.13f, 0.15f, 0.9f);
-            Vector2 p = new Vector2(x + 0.2f + 0.6f * R(), y + 0.95f);
-            for (int i = 0; i < 4; i++)
-            {
-                Vector2 q = new Vector2(Mathf.Clamp(p.x + (R() - 0.5f) * 0.6f, x + 0.08f, x + 0.92f), p.y - 0.22f - 0.08f * R());
-                Vector2 d = q - p;
-                SpriteRenderer seg = Glyphs.Quad(tr, "Crack", (p + q) * 0.5f, new Vector2(0.05f, d.magnitude + 0.03f), ink, mat, 1);
-                seg.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f);
-                if (i == 1)
+            var ink = new Color(0.13f, 0.13f, 0.15f, 0.4f);
+            var o = new Vector2(x, y);
+            foreach (Vector2[] line in CrackLines)
+                for (int i = 0; i + 1 < line.Length; i++)
                 {
-                    Vector2 b = p + new Vector2((R() < 0.5f ? -1f : 1f) * 0.25f, -0.12f);
-                    Vector2 bd = b - p;
-                    SpriteRenderer br = Glyphs.Quad(tr, "Crack", (p + b) * 0.5f, new Vector2(0.04f, bd.magnitude), ink, mat, 1);
-                    br.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(bd.y, bd.x) * Mathf.Rad2Deg - 90f);
+                    Vector2 p = o + line[i], q = o + line[i + 1], d = q - p;
+                    SpriteRenderer seg = Glyphs.Quad(tr, "Crack", (p + q) * 0.5f, new Vector2(0.035f, d.magnitude + 0.02f), ink, mat, 1);
+                    seg.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f);
                 }
-                p = q;
-            }
         }
 
         /// <summary>The start spot's squiggle, centred on its cell at <paramref name="cellCenter"/>.</summary>

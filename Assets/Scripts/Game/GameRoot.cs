@@ -57,8 +57,9 @@ namespace LetterPlatformer.Game
         private Image _dim, _fade;
         private TextMeshProUGUI _title, _subtitle, _body, _hudLevel, _hudShifts, _hudTime, _hudHint, _hudRestart;
         /// <summary>The game's name, spelled in crossword squares on the title screen (one place to change it).</summary>
-        public const string GameName = "letter platformer";
+        public const string GameName = "zatbo's escape";
         private TitleTiles _titleTiles;
+        private TitleParade _parade;
         private LevelGrid _grid;
         private RectTransform _restartChip;
         private Image _restartBg;
@@ -156,6 +157,8 @@ namespace LetterPlatformer.Game
             SetOverlay(" ", "a puzzle platformer about SHIFT", "");
             ShowTitleTiles(GameName, Mathf.Min(92f, 1640f / Mathf.Max(1, GameName.Length) - 4f)); // fits any name
             ((RectTransform)_subtitle.transform).anchoredPosition = new Vector2(0f, -250f);
+            _parade.Show();
+            _dim.color = Palette.Background; // a clean title: no level showing through
             _hud.SetActive(false);
             var items = new List<MenuList.Item>();
             int resume = FirstUnfinished();
@@ -581,6 +584,7 @@ namespace LetterPlatformer.Game
         {
             // The crossword title and level grid belong to one screen each; whoever wants them shows them again after.
             _titleTiles?.Hide();
+            _parade?.Hide();
             _grid?.Hide();
             if (_view != null) _view.NotesHidden = title.Length > 0;
             if (_subtitle != null) ((RectTransform)_subtitle.transform).anchoredPosition = new Vector2(0f, -290f);
@@ -588,6 +592,7 @@ namespace LetterPlatformer.Game
             _subtitle.text = subtitle;
             _body.text = body;
             _dim.enabled = title.Length > 0;
+            _dim.color = Palette.WithAlpha(Palette.Background, 0.9f);
             if (title.Length > 0) StartCoroutine(Pop(_title.transform));
         }
 
@@ -675,6 +680,13 @@ namespace LetterPlatformer.Game
             _titleTiles = tilesGo.AddComponent<TitleTiles>();
             _titleTiles.Init(font);
             _titleTiles.Hide();
+
+            var paradeGo = new GameObject("Title Parade", typeof(RectTransform));
+            paradeGo.transform.SetParent(root, false);
+            ((RectTransform)paradeGo.transform).anchorMin = ((RectTransform)paradeGo.transform).anchorMax = new Vector2(0.5f, 0.5f);
+            ((RectTransform)paradeGo.transform).anchoredPosition = new Vector2(0f, 30f);
+            _parade = paradeGo.AddComponent<TitleParade>();
+            _parade.Hide();
 
             var gridGo = new GameObject("Level Grid", typeof(RectTransform));
             gridGo.transform.SetParent(root, false);
