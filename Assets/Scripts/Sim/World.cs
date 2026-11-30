@@ -411,6 +411,13 @@ namespace LetterPlatformer.Sim
                 switch (Tile(x, y))
                 {
                     case TileType.Exit:
+                        // You leave as your lowercase self.
+                        if (p.Form.IsUpper)
+                        {
+                            p.Form = LetterForms.Get(char.ToLowerInvariant(p.Form.Glyph)) ?? p.Form;
+                            p.Tilt = 0;
+                            p.RollDir = 0;
+                        }
                         Completed = true;
                         Emit(SimEventType.Exit, p.Center);
                         return;

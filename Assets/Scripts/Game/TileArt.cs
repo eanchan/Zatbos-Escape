@@ -20,6 +20,9 @@ namespace LetterPlatformer.Game
             public Transform Plate;   // animated by LevelView (pressed / up): see PressPlate
             public Transform Exit;    // pulses
             public Component Caret;   // updraft: a drifting caret (TextMeshPro), or the art (SpriteRenderer) dimmed when blocked
+            public Transform Ghost;   // station: the ghost letter, bobbing
+            public Transform Coil;    // spring: the coil, bounces when used
+            public ArtRig Pickup;     // shift pickup: greyed out while you're a capital (it can't take you)
         }
 
         private static readonly System.Collections.Generic.Dictionary<string, Sprite> Sprites =
@@ -105,13 +108,14 @@ namespace LetterPlatformer.Game
                     break;
                 case TileType.Cracked when (art = Tile("cracked_f1")) != null:
                     Flipbook.Add(SpriteAt(tr, "Cracked", art, center, Color.white, mat, 0), new[] { art, Tile("cracked_f2") ?? art });
+                    Cracks(tr, x, y, mat);
                     break;
                 case TileType.Bridge when (art = Tile("bridge_" + lr)) != null:
                     SpriteAt(tr, "Bridge", art, center, Color.white, mat, 0);
                     break;
                 case TileType.Spring when (art = Tile("spring_base")) != null:
                     SpriteAt(tr, "Base", art, center, Color.white, mat, 1);
-                    if (Tile("spring_coil") != null) SpriteAt(tr, "Coil", Tile("spring_coil"), center, Color.white, mat, 2);
+                    if (Tile("spring_coil") != null) built.Coil = SpriteAt(tr, "Coil", Tile("spring_coil"), center, Color.white, mat, 2).transform;
                     break;
                 case TileType.Updraft when (art = Tile("updraft_" + tb)) != null:
                     built.Caret = SpriteAt(tr, "Updraft", art, center, Color.white, mat, -1);
@@ -121,24 +125,30 @@ namespace LetterPlatformer.Game
                     SpriteAt(tr, "Waves", art, center, new Color(1f, 1f, 1f, 0.6f), mat, 9);
                     break;
                 case TileType.Plate when (art = Tile("switch_base")) != null:
-                    Color pc = Color.Lerp(Color.white, Palette.ForChannel(channel), 0.75f);
+                    Color pc = Palette.ForChannel(channel);
                     SpriteAt(tr, "Base", art, center, pc, mat, 1);
                     if (Tile("switch_button") != null)
                         built.Plate = SpriteAt(tr, "Button", Tile("switch_button"), center, pc, mat, 2).transform;
                     break;
                 case TileType.Door when (art = Tile((doorsOpen ? "door_open_" : "door_closed_") + tb)) != null:
-                    // Same colour as the plates that open it.
-                    SpriteAt(tr, "Door", art, center, Color.Lerp(Color.white, Palette.ForChannel(channel), 0.75f), mat, 1);
-                    break;
+                    {
+                        // Same colour as the plates that open it. Shut, it's a solid block of that colour; open, a faint outline.
+                        Color wire = Palette.ForChannel(channel);
+                        if (!doorsOpen) Glyphs.Quad(tr, "Fill", center, Vector2.one, Color.Lerp(wire, Color.white, 0.15f), mat, 0);
+                        SpriteAt(tr, "Door", art, center, doorsOpen ? Palette.WithAlpha(wire, 0.35f) : Color.Lerp(wire, Color.black, 0.45f), mat, 1);
+                        break;
+                    }
                 case TileType.Exit when (art = Tile("exit")) != null:
                     built.Exit = SpriteAt(tr, "Exit", art, center, Color.white, mat, 4).transform;
                     break;
-                case TileType.Station when (art = Tile("letterswitch")) != null:
-                    // The letter in a cage.
-                    ArtRig inside = CharacterArt.Build(tr, CharacterArt.KeyFor(glyph), mat, 2);
-                    if (inside != null) inside.Fit(new Vector2(center.x, center.y - 0.05f), Vector2.one * 0.55f);
-                    else Glyphs.Text(tr, "Glyph", glyph.ToString(), center, 0.8f, Palette.WithAlpha(Palette.ForLetter(glyph), 0.7f), font, 2);
-                    SpriteAt(tr, "Cage", art, center, Color.white, mat, 4);
+                case TileType.Station when CharacterArt.Has(CharacterArt.KeyFor(glyph)):
+                    // A ghost of the letter you'd become: see-through, bobbing; used up when you take it.
+                    var holder = new GameObject("Ghost").transform;
+                    holder.SetParent(tr, false);
+                    ArtRig ghost = CharacterArt.Build(holder, CharacterArt.KeyFor(glyph), mat, 4);
+                    ghost.Fit(center, Vector2.one * 0.85f);
+                    ghost.SetColor(new Color(1f, 1f, 1f, 0.45f));
+                    built.Ghost = holder;
                     break;
                 case TileType.Solid:
                     Glyphs.Quad(tr, "Wall", center, Vector2.one, Palette.Wall, mat);
@@ -172,7 +182,7 @@ namespace LetterPlatformer.Game
                     break;
                 case TileType.Door:
                     Color dc = Palette.ForChannel(channel); // same colour as the plates that open it
-                    Glyphs.Quad(tr, "Door", center, new Vector2(0.5f, 1f), Palette.WithAlpha(dc, doorsOpen ? 0.15f : 0.9f), mat, 1);
+                    Glyphs.Quad(tr, "Door", center, doorsOpen ? new Vector2(0.5f, 1f) : Vector2.one, Palette.WithAlpha(dc, doorsOpen ? 0.15f : 1f), mat, 1);
                     if (channel != 0) Glyphs.Quad(tr, "Wire", new Vector2(center.x, y + 0.05f), new Vector2(0.9f, 0.1f), Palette.ForChannel(channel), mat, 2);
                     break;
                 case TileType.Exit:
@@ -183,6 +193,7 @@ namespace LetterPlatformer.Game
                     if (key != null)
                     {
                         key.Fit(center, Vector2.one * 0.8f);
+                        built.Pickup = key;
                         break;
                     }
                     Glyphs.Quad(tr, "Key", center, Vector2.one * 0.7f, Palette.WithAlpha(Palette.Accent, 0.25f), mat, 2);
@@ -194,6 +205,30 @@ namespace LetterPlatformer.Game
                     break;
             }
             return built;
+        }
+
+        /// <summary>A few dark crack lines across a cracked cell, a different pattern per cell.</summary>
+        private static void Cracks(Transform tr, int x, int y, Material mat)
+        {
+            var rng = new System.Random(x * 73856093 ^ y * 19349663);
+            float R() => (float)rng.NextDouble();
+            var ink = new Color(0.13f, 0.13f, 0.15f, 0.9f);
+            Vector2 p = new Vector2(x + 0.2f + 0.6f * R(), y + 0.95f);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 q = new Vector2(Mathf.Clamp(p.x + (R() - 0.5f) * 0.6f, x + 0.08f, x + 0.92f), p.y - 0.22f - 0.08f * R());
+                Vector2 d = q - p;
+                SpriteRenderer seg = Glyphs.Quad(tr, "Crack", (p + q) * 0.5f, new Vector2(0.05f, d.magnitude + 0.03f), ink, mat, 1);
+                seg.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f);
+                if (i == 1)
+                {
+                    Vector2 b = p + new Vector2((R() < 0.5f ? -1f : 1f) * 0.25f, -0.12f);
+                    Vector2 bd = b - p;
+                    SpriteRenderer br = Glyphs.Quad(tr, "Crack", (p + b) * 0.5f, new Vector2(0.04f, bd.magnitude), ink, mat, 1);
+                    br.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(bd.y, bd.x) * Mathf.Rad2Deg - 90f);
+                }
+                p = q;
+            }
         }
 
         /// <summary>The start spot's squiggle, centred on its cell at <paramref name="cellCenter"/>.</summary>

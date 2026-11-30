@@ -80,6 +80,13 @@ namespace LetterPlatformer.Game
         private readonly List<Transform> _hazards = new List<Transform>();
         private readonly List<(Vector2Int cell, Transform t)> _plates = new List<(Vector2Int, Transform)>();
         private readonly List<Transform> _exits = new List<Transform>();
+        private readonly List<Transform> _ghosts = new List<Transform>();
+        private readonly List<ArtRig> _pickupArt = new List<ArtRig>();
+        private readonly Dictionary<Vector2Int, (Transform coil, float t)> _coils = new Dictionary<Vector2Int, (Transform, float)>();
+        private readonly List<TextMeshPro> _alerts = new List<TextMeshPro>();
+        private readonly List<float> _alertT = new List<float>();
+        private readonly List<int> _hazardDir = new List<int>();
+        private float _morph = -1f;
         private readonly List<(Vector2Int cell, Component caret)> _carets = new List<(Vector2Int, Component)>();
         private float _spin, _lastSpinX;
         private readonly List<SpriteRenderer> _shots = new List<SpriteRenderer>();
@@ -122,6 +129,12 @@ namespace LetterPlatformer.Game
             _hazards.Clear();
             _plates.Clear();
             _exits.Clear();
+            _ghosts.Clear();
+            _pickupArt.Clear();
+            _coils.Clear();
+            _alerts.Clear();
+            _alertT.Clear();
+            _hazardDir.Clear();
             _carets.Clear();
             _shots.Clear();
 
@@ -139,7 +152,6 @@ namespace LetterPlatformer.Game
             for (int sy = 0; sy < level.ScreensY; sy++)
             for (int sx = 0; sx < level.ScreensX; sx++)
                 TileArt.Paper(_cellsRoot, level.ScreenCenter(sx, sy), new Vector2(level.ScreenW, level.ScreenH), _mat);
-            TileArt.StartMark(_cellsRoot, new Vector2(level.Start.x + 0.5f, level.Start.y + 0.5f), _mat, -5);
 
             foreach (Crate c in World.Crates)
             {
@@ -317,8 +329,8 @@ namespace LetterPlatformer.Game
                     break;
                 case SimEventType.Station:
                     AudioService.Play(SfxId.Station);
-                    _punch = 0.35f;
-                    Debris.Burst(_fxRoot, e.Position, Palette.Station, 8, 6f, _mat);
+                    _morph = 0f; // a quick card-flip into the new letter
+                    Debris.Burst(_fxRoot, e.Position, Palette.Station, 10, 6f, _mat);
                     break;
                 case SimEventType.Break:
                     AudioService.Play(SfxId.Break, 0.8f);
@@ -328,6 +340,8 @@ namespace LetterPlatformer.Game
                     break;
                 case SimEventType.Spring:
                     AudioService.Play(SfxId.Spring);
+                    var sc = new Vector2Int(Mathf.FloorToInt(e.Position.x), Mathf.FloorToInt(e.Position.y));
+                    if (_coils.TryGetValue(sc, out var coil)) _coils[sc] = (coil.coil, 0f);
                     break;
                 case SimEventType.Bounce:
                     AudioService.Play(SfxId.Bounce, Mathf.Clamp01(e.Value / 15f));
@@ -559,6 +573,15 @@ namespace LetterPlatformer.Game
             else _exitT = -1f;
             _player.localPosition = pos;
             _player.localRotation = rot;
+            if (_morph >= 0f)
+            {
+                // Station: flip like a card into the new letter, with a little overshoot.
+                _morph += dt;
+                float k = Mathf.Clamp01(_morph / 0.35f);
+                stretchX *= Mathf.Abs(Mathf.Cos(k * Mathf.PI)) * (1f + 0.15f * Mathf.Sin(k * Mathf.PI));
+                squash *= 1f + 0.15f * Mathf.Sin(k * Mathf.PI);
+                if (k >= 1f) _morph = -1f;
+            }
             _player.localScale = new Vector3(stretchX / squash * shrinkX * inExit, squash * shrinkY * inExit, 1f);
             UpdateSpringBar(p, pos);
             _flash = Mathf.MoveTowards(_flash, 0f, dt);
@@ -595,6 +618,7 @@ namespace LetterPlatformer.Game
                 Hazard h = World.Hazards[i];
                 Vector2 prev = i < _prevHazards.Length ? _prevHazards[i] : new Vector2(h.X, h.Y);
                 _hazards[i].localPosition = Vector2.Lerp(prev, new Vector2(h.X, h.Y), alpha);
+                UpdateAlert(i, h, _hazards[i].localPosition);
             }
             foreach (var (cell, t) in _plates) TileArt.PressPlate(t, cell, World.PlatePressed(cell));
             while (_shots.Count < World.Shots.Count)
@@ -642,12 +666,51 @@ namespace LetterPlatformer.Game
                 text.transform.localPosition = new Vector3(cell.x + 0.5f, cell.y + k, 0f);
                 text.alpha = on ? 0.55f * Mathf.Sin(k * Mathf.PI) : 0.12f;
             }
+            // Station ghosts bob; pickups grey out while you're a capital (they only take lowercase letters).
+            for (int i = 0; i < _ghosts.Count; i++)
+                if (_ghosts[i] != null)
+                    _ghosts[i].localPosition = new Vector3(0f, 0.06f * Mathf.Sin(Time.unscaledTime * 2.5f + i), 0f);
+            bool capital = World.Player.Form.IsUpper || World.Player.Form.Wound;
+            foreach (ArtRig pk in _pickupArt)
+                if (pk != null) pk.SetColor(capital ? new Color(0.6f, 0.6f, 0.6f, 0.35f) : Color.white);
+            // Springs: the coil boings when something is fired off it.
+            foreach (Vector2Int cc in new List<Vector2Int>(_coils.Keys))
+            {
+                var (coilT, t) = _coils[cc];
+                if (coilT == null || t < 0f) continue;
+                t += Time.unscaledDeltaTime;
+                float y = t < 0.08f ? Mathf.Lerp(1f, 0.45f, t / 0.08f) : 1f + 0.45f * Mathf.Exp(-7f * (t - 0.08f)) * Mathf.Sin((t - 0.08f) * 28f);
+                coilT.localScale = new Vector3(1f / Mathf.Sqrt(Mathf.Max(0.3f, y)), y, 1f);
+                _coils[cc] = (coilT, t > 1f ? -1f : t);
+                if (t > 1f) coilT.localScale = Vector3.one;
+            }
             float pulse = 1f + 0.08f * Mathf.Sin(Time.unscaledTime * 4f);
             foreach (Transform e in _exits) if (e != null) e.localScale = new Vector3(pulse, pulse, 1f);
 
             // Shake.
             _shake = Mathf.MoveTowards(_shake, 0f, dt * 1.5f);
             _root.localPosition = _shake > 0f ? (Vector3)(UnityEngine.Random.insideUnitCircle * _shake * 0.6f) : Vector3.zero;
+        }
+
+        /// <summary>A 9 that has just spotted you: a small "!" pops up over it for a moment.</summary>
+        private void UpdateAlert(int i, Hazard h, Vector3 at)
+        {
+            if (h.Kind != HazardKind.Charger) return;
+            while (_hazardDir.Count <= i) { _hazardDir.Add(0); _alerts.Add(null); _alertT.Add(-1f); }
+            if (_hazardDir[i] == 0 && h.Dir != 0) _alertT[i] = 0f;
+            _hazardDir[i] = h.Dir;
+            if (_alertT[i] < 0f) { if (_alerts[i] != null) _alerts[i].gameObject.SetActive(false); return; }
+            if (_alerts[i] == null)
+                _alerts[i] = Glyphs.Text(_fxRoot, "Alert", "!", Vector2.zero, 0.6f, Palette.Danger, _font, 12);
+            _alertT[i] += Time.unscaledDeltaTime;
+            float t = _alertT[i];
+            TextMeshPro a = _alerts[i];
+            a.gameObject.SetActive(true);
+            float pop = t < 0.12f ? Mathf.Lerp(0.3f, 1.25f, t / 0.12f) : Mathf.Lerp(1.25f, 1f, Mathf.Clamp01((t - 0.12f) / 0.1f));
+            a.transform.localScale = new Vector3(pop, pop, 1f);
+            a.transform.localPosition = at + new Vector3(Hazard.Size * 0.5f, Hazard.Size + 0.35f, 0f);
+            a.alpha = Mathf.Clamp01((1.1f - t) / 0.3f);
+            if (t > 1.1f) _alertT[i] = -1f;
         }
 
         /// <summary>How far A leans (degrees) at full lean, just before it goes.</summary>
@@ -686,6 +749,9 @@ namespace LetterPlatformer.Game
             {
                 _plates.RemoveAll(pt => pt.cell.x == x && pt.cell.y == y);
                 _exits.RemoveAll(e => e == null || e.transform.parent == _cells[i].transform);
+                _ghosts.RemoveAll(g => g == null || g.parent == _cells[i].transform);
+                _pickupArt.RemoveAll(g => g == null || g.transform.parent == _cells[i].transform);
+                _coils.Remove(new Vector2Int(x, y));
                 _carets.RemoveAll(c => c.caret == null || c.caret.transform.parent == _cells[i].transform);
                 Destroy(_cells[i]);
                 _cells[i] = null;
@@ -698,6 +764,9 @@ namespace LetterPlatformer.Game
             _cells[i] = b.Root;
             if (b.Plate != null) _plates.Add((new Vector2Int(x, y), b.Plate));
             if (b.Exit != null) _exits.Add(b.Exit);
+            if (b.Ghost != null) _ghosts.Add(b.Ghost);
+            if (b.Pickup != null) _pickupArt.Add(b.Pickup);
+            if (b.Coil != null) _coils[new Vector2Int(x, y)] = (b.Coil, -1f);
             if (b.Caret != null) _carets.Add((new Vector2Int(x, y), b.Caret));
         }
     }

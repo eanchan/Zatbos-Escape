@@ -1,5 +1,6 @@
 title: nami's ragebait
 start: a
+screen: 32x18
 wire 2: 17 6, 7 7, 17 7
 wire 6: 17 1, 11 10, 11 11, 4 13
 wire 7: 28 7, 28 8, 28 9, 9 15
