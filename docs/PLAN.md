@@ -61,15 +61,15 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 01 | point and shoot | grow on the ground, shoot up through a crack, jump through; (note appears) lean, tip, shoot a wall |
 | 02 | heavy drop | (designer) jump into a shift: A drops through cracks; a `9` charges from the left; tip, fire, exit right |
 | 03 | topple | (designer) stones over spikes to the far shift, shoot the cracks by the start, come back, topple through, knock the crate onto the plate |
-| 04 | wind up | (designer) wind up, slide under `=`, fire the crates up; wind up again, burst the cracks from below |
-| 05 | squish | (designer) spring up through the shift, drop from the bridge's end, fire the crate under the 7 into the roof |
-| 06 | launch | a crate on a shelf is fired up through a one-way bridge onto a plate; the door opens |
-| 08 | a to z | (designer) springs, the pillar shift as A to knock the crate under the plate, then z fires it up three levels |
-| 09 | raft | knock a crate into the water: from the water you only swim-jump, from the floating crate you reach the ledge |
-| 10 | sink | A lands on a floating crate and sinks with it; at the bottom it fires through a window onto a plate |
-| 11 | two ways | a or z at the top: the obvious a route only breaks one of two cracked walls; z goes away and crawls back |
-| 12 | drop it | as A, shoot a crate down a hole: it squashes a spike and becomes a stepping stone over the pit |
-| 13 | lure | a `9` in a low hall: let it see you across a pit and it runs in |
+| 04 | raft | knock a crate into the water: from the water you only swim-jump, from the floating crate you reach the ledge |
+| 05 | lure | a `9` in a low hall: let it see you across a pit and it runs in |
+| 06 | wind up | (designer) wind up, slide under `=`, fire the crates up; wind up again, burst the cracks from below |
+| 07 | squish | (designer) spring up through the shift, drop from the bridge's end, fire the crate under the 7 into the roof |
+| 08 | launch | a crate on a shelf is fired up through a one-way bridge onto a plate; the door opens |
+| 09 | a to z | (designer) springs, the pillar shift as A to knock the crate under the plate, then z fires it up three levels |
+| 10 | two ways | a or z at the top: the obvious a route only breaks one of two cracked walls; z goes away and crawls back |
+| 11 | drop it | as A, shoot a crate down a hole: it squashes a spike and becomes a stepping stone over the pit |
+| 12 | sink | A lands on a floating crate and sinks with it; at the bottom it fires through a window onto a plate |
 | 14 | ferry | crates hide you from a `9`; shoot them into the canal as a raft; it crosses into a plate well and holds the door |
 | 15 | roller well | shoot a `0`'s cracked wall; it rolls out into a plate well; the door opens |
 | 16 | gallery | (showcase of the art) |
