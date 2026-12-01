@@ -104,14 +104,14 @@ namespace LetterPlatformer.Game
                     SpriteAt(tr, "Wall", art, center, Color.white, mat, 0);
                     break;
                 case TileType.Overhang when (art = Tile("lowceiling_" + lr)) != null:
-                    Jitter.Add(SpriteAt(tr, "Low ceiling", art, center, Color.white, mat, 0), new Vector2(0.012f, -0.012f), 0.6f, 0.02f, (x * 7 + y) % 2 * 0.5f);
+                    Jitter.Add(SpriteAt(tr, "Low ceiling", art, center, Color.white, mat, 0), new Vector2(0f, -0.008f), 0f, 0.015f);
                     break;
                 case TileType.Cracked when (art = Tile("cracked_f1")) != null:
                     Flipbook.Add(SpriteAt(tr, "Cracked", art, center, Color.white, mat, 0), new[] { art, Tile("cracked_f2") ?? art });
                     Cracks(tr, x, y, mat);
                     break;
                 case TileType.Bridge when (art = Tile("bridge_" + lr)) != null:
-                    Jitter.Add(SpriteAt(tr, "Bridge", art, center, Color.white, mat, 0), new Vector2(0.01f, 0.012f), -0.7f, 0.04f, (x * 7 + y) % 2 * 0.5f);
+                    Jitter.Add(SpriteAt(tr, "Bridge", art, center, Color.white, mat, 0), new Vector2(0f, 0.006f), 0f, 0f); // all in step, so the joins stay lined up
                     break;
                 case TileType.Spring when (art = Tile("spring_base")) != null:
                     SpriteAt(tr, "Base", art, center, Color.white, mat, 1);
@@ -130,7 +130,7 @@ namespace LetterPlatformer.Game
                     // A chunky button in its wire's colour with a soft aura, so you can see what it'll unlock.
                     Color pc = Palette.ForChannel(channel);
                     if (Tile("glow") != null)
-                        SpriteAt(tr, "Aura", Tile("glow"), center + new Vector2(0f, -0.3f), Palette.WithAlpha(pc, 0.55f), mat, 0, 1.3f);
+                        SpriteAt(tr, "Aura", Tile("glow"), center + new Vector2(0f, -0.28f), Palette.WithAlpha(pc, 0.9f), mat, 0, 1.4f);
                     SpriteAt(tr, "Base", art, center, Color.Lerp(pc, Color.black, 0.25f), mat, 1);
                     if (Tile("switch_button") != null)
                     {
@@ -139,7 +139,9 @@ namespace LetterPlatformer.Game
                         button.localPosition = center;
                         // The art's button is a thin strip (0.10..0.20 up the cell): stretch it taller from its bottom.
                         const float tall = 2.2f;
-                        SpriteRenderer b = SpriteAt(button, "Art", Tile("switch_button"), new Vector2(0f, 0.398f * (tall - 1f)), pc, mat, 2);
+                        // A solid block of the wire's colour under the drawn outline, so the colour really reads.
+                        Glyphs.Quad(button, "Fill", new Vector2(-0.006f, -0.29f), new Vector2(0.74f, 0.2f), pc, mat, 2);
+                        SpriteRenderer b = SpriteAt(button, "Art", Tile("switch_button"), new Vector2(0f, 0.398f * (tall - 1f)), Color.Lerp(pc, Color.black, 0.5f), mat, 3);
                         b.transform.localScale = new Vector3(1f, tall, 1f);
                         built.Plate = button;
                     }

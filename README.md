@@ -11,7 +11,11 @@ does something different:
 - **t → T** glides.
 - **o → O** is a boulder that rolls until something stops it.
 
-Getting from the start to the exit is the puzzle, and the numbers are out to stop you.
+Ghost letters change you into another letter (lowercase only: shifted, you're stuck as you are until you unshift),
+and the numbers are out to stop you: 7s patrol, 9s charge at whatever they see, 8s bob up and down.
+Getting from the start to the exit is the puzzle. 35 levels, all open from the start.
+
+![Zatbo's Escape](docs/screenshot.png)
 
 **Play:** https://ean-with-an-e.itch.io/letter-shift-platformer (in the browser)
 
@@ -30,6 +34,7 @@ The game includes a level editor (title screen → **level editor**, or F1 mid-l
 ## Credits
 
 - Art: Nami Liu
+- Music: "woodylite" by Andrew Koh
 - Levels: the team (Nami's level 33, ragebait; her remixes of 01–05 are in `LevelArchive/nami_remix`)
 - Code, rules and tools: Ean Chan
 - Fonts: Patrick Hand and Space Mono (SIL Open Font License)
