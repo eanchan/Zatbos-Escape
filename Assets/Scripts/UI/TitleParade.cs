@@ -27,7 +27,8 @@ namespace LetterPlatformer.UI
         private readonly List<Figure> _ghosts = new List<Figure>();
         private readonly List<(Figure f, float phase)> _numbers = new List<(Figure, float)>();
         private Figure _walker;
-        private float _x, _hold, _flip = -1f, _wait;
+        private float _x, _hold, _flip = -1f, _wait, _spin;
+        private const float RollSpeed = 150f;
         private int _next;
         private char _pending;
 
@@ -74,7 +75,8 @@ namespace LetterPlatformer.UI
             _hold = 0f;
             _wait = 0f;
             _flip = -1f;
-            SetWalker(Word[0]);
+            SetWalker('o'); // rolls in as a small o, and becomes each letter in turn from the z on
+            _spin = 0f;
             foreach (Figure g in _ghosts) g.Root.gameObject.SetActive(true);
         }
 
@@ -167,7 +169,9 @@ namespace LetterPlatformer.UI
             }
             else
             {
-                _x += WalkSpeed * dt;
+                bool rolling = _next == 0;
+                _x += (rolling ? RollSpeed : WalkSpeed) * dt;
+                if (rolling) _spin -= RollSpeed * dt / (SmallHeight * 0.7f) * Mathf.Rad2Deg;
                 if (_next < Word.Length && _x >= SpotX(_next))
                 {
                     _x = SpotX(_next);
@@ -179,11 +183,21 @@ namespace LetterPlatformer.UI
                 else if (_next >= Word.Length && _x > 1150f) _wait = 1.2f;
             }
 
-            bool walking = _flip < 0f && _hold <= 0f;
+            bool walking = _flip < 0f && _hold <= 0f && _next > 0;
             float hop = walking ? Mathf.Abs(Mathf.Sin(t * 9f)) * 10f : 0f;
             Place(_walker, _x, Color.white);
             _walker.Root.anchoredPosition += new Vector2(0f, hop);
             _walker.Root.localScale = new Vector3(scaleX, scaleY, 1f);
+            if (_walker.Glyph == 'o' && _next == 0)
+            {
+                // Roll about the o's middle (the art's ink centre, not the square canvas's).
+                float side = _walker.Root.sizeDelta.y;
+                Vector2 mid = _walker.Set.Body.center * side;
+                Quaternion r = Quaternion.Euler(0f, 0f, _spin);
+                _walker.Root.localRotation = r;
+                _walker.Root.anchoredPosition += mid - (Vector2)(r * mid);
+            }
+            else _walker.Root.localRotation = Quaternion.identity;
         }
 
         private void Flip(char to)

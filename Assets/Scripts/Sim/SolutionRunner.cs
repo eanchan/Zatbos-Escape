@@ -37,8 +37,11 @@ namespace LetterPlatformer.Sim
 
         /// <param name="onStep">called after every step (the editor draws the solution's path with it).</param>
         /// <param name="onInput">called with every step's input, before the step.</param>
+        /// <param name="sloppy">If set, plays like a human with imperfect timing: every command lands a random 0..
+        /// <paramref name="lagFrames"/> steps late (the previous input held meanwhile) and waits stretch or shrink by up
+        /// to 10%.</param>
         public static Result Run(World world, string script, bool tracePath = false, Action<World> onStep = null,
-            Action<PlayerInput> onInput = null)
+            Action<PlayerInput> onInput = null, Random sloppy = null, int lagFrames = 0)
         {
             var result = new Result();
             float moveX = 0f;
@@ -88,6 +91,8 @@ namespace LetterPlatformer.Sim
                 string[] w = line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
                 string Where() => $"line {ln + 1} '{line}': player at ({world.Player.X:0.00},{world.Player.Y:0.00}) {world.Player.Form}";
                 if (tracePath) result.Trace.AppendLine($"> {ln + 1}: {line}");
+                if (sloppy != null && w[0] != "frames")
+                    for (int lag = sloppy.Next(lagFrames + 1); lag > 0 && !world.Completed; lag--) Tick();
                 try
                 {
                     switch (w[0])
@@ -138,7 +143,8 @@ namespace LetterPlatformer.Sim
                         }
                         case "wait":
                         {
-                            int steps = (int)Math.Round(F(w[1]) / World.Dt);
+                            float secs = F(w[1]) * (sloppy != null ? 0.9f + 0.2f * (float)sloppy.NextDouble() : 1f);
+                            int steps = (int)Math.Round(secs / World.Dt);
                             for (int s = 0; s < steps && !world.Completed; s++) Tick();
                             break;
                         }
@@ -214,6 +220,23 @@ namespace LetterPlatformer.Sim
                     return () => world.DoorsOpen == (w[2] == "open");
                 case "alive":
                     return () => !world.Dead;
+                case "hazard":
+                {
+                    // until hazard 7 x > 9.5: any live number of that digit crosses the line (reacting to what you see)
+                    char digit = w[2][0];
+                    bool isX = w[3] == "x", gt = w[4] == ">";
+                    float v = F(w[5]);
+                    return () =>
+                    {
+                        foreach (Hazard h in world.Hazards)
+                        {
+                            if (h.Digit != digit || h.Y < -50f) continue;
+                            float c = isX ? h.X : h.Y;
+                            if (gt ? c > v : c < v) return true;
+                        }
+                        return false;
+                    };
+                }
                 default: throw new FormatException();
             }
         }

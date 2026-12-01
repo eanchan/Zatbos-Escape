@@ -1,6 +1,5 @@
 title: glide
 start: t
-note 9 4: hold jump to glide
 ---
 ################
 #..............#

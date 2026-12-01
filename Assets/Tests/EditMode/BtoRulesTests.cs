@@ -128,10 +128,9 @@ namespace LetterPlatformer.Tests
             Seconds(w, 0.3f, Left); // steering does nothing mid-roll
             Assert.That(w.Player.RollDir, Is.EqualTo(1));
             Seconds(w, 2f);
-            Assert.That(w.Player.X, Is.EqualTo(13f - 0.8f).Within(0.05f));
             Assert.That(w.Player.RollDir, Is.EqualTo(0));
-            Seconds(w, 3f, Left);
-            Assert.That(w.Player.X, Is.EqualTo(1f + 0.8f).Within(0.05f), "rolls back");
+            Assert.That(w.Player.X, Is.GreaterThan(12f), "rolled all the way to the wall");
+            Assert.That(w.Player.Form.Glyph, Is.EqualTo('o'), "and, stopped by it, unrolled to o");
         }
 
         [Test]

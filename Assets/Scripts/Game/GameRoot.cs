@@ -65,7 +65,7 @@ namespace LetterPlatformer.Game
         private Image _restartBg;
         private static readonly Color RestartChipColor = Palette.WithAlpha(Palette.Background, 0.82f);
         /// <summary>Stand still this long and the restart chip starts nudging you.</summary>
-        public const float IdleNudgeSeconds = 8f;
+        public const float IdleNudgeSeconds = 10f;
         private float _idleSince;
         private Vector2 _idlePos;
         private int _idleShifts;
@@ -129,8 +129,11 @@ namespace LetterPlatformer.Game
             StartCoroutine(Fade(1f, 0f));
         }
 
+        private TextWave _titleWave;
+
         private void Update()
         {
+            if (_titleWave != null) _titleWave.enabled = Current == State.Complete || Current == State.Paused;
             switch (Current)
             {
                 case State.Playing:
@@ -509,9 +512,8 @@ namespace LetterPlatformer.Game
             StartLevelNow(index);
         }
 
-        public bool IsUnlocked(int index) =>
-            index == 0 || (index < LevelCatalog.Count && (Progress.IsCompleted(LevelCatalog.Levels[index].Id)
-                                                          || Progress.IsCompleted(LevelCatalog.Levels[index - 1].Id)));
+        /// <summary>Every level is open from the start: pick any.</summary>
+        public bool IsUnlocked(int index) => index >= 0 && index < LevelCatalog.Count;
 
         private int FirstUnfinished()
         {
@@ -554,7 +556,7 @@ namespace LetterPlatformer.Game
 
         /// <summary>
         /// The restart chip, normally calm. Stand still for <see cref="IdleNudgeSeconds"/> and it nudges you: every
-        /// 2.5 s it gives a small shake and swell, goes bold and asks "stuck?". Any movement calms it again.
+        /// 3 s it gives a small rock about its middle, goes bold and asks "stuck?". Any movement calms it again.
         /// </summary>
         private void UpdateRestartChip()
         {
@@ -568,16 +570,15 @@ namespace LetterPlatformer.Game
             }
             float idle = IdleSeconds - IdleNudgeSeconds;
             bool nudging = idle >= 0f;
-            float beat = nudging ? Mathf.Repeat(idle, 2.5f) : 9f;
-            float kick = Mathf.Clamp01(1f - beat / 0.45f); // 1 → 0 over the first 0.45 s of each beat
-            float wobble = Mathf.Sin(beat * 36f) * 2.5f * kick;
-            float scale = 1f + 0.05f * kick;
+            float beat = nudging ? Mathf.Repeat(idle, 3f) : 9f;
+            float kick = Mathf.Clamp01(1f - beat / 0.6f); // 1 → 0 over the first 0.6 s of each beat
+            float wobble = Mathf.Sin(beat * 24f) * 1.2f * kick;
+            float scale = 1f + 0.025f * kick;
             _restartChip.localRotation = Quaternion.Euler(0f, 0f, wobble);
             _restartChip.localScale = new Vector3(scale, scale, 1f);
             _restartBg.color = nudging ? Color.Lerp(RestartChipColor, Palette.WithAlpha(Palette.Accent, 0.35f), 0.25f + 0.35f * kick) : RestartChipColor;
             string label = nudging ? "stuck? restart" : "restart";
             if (_hudRestart.text != label) _hudRestart.text = label;
-            _restartChip.sizeDelta = new Vector2(nudging ? 420f : 300f, 92f);
         }
 
         private void SetOverlay(string title, string subtitle, string body)
@@ -644,9 +645,11 @@ namespace LetterPlatformer.Game
             var chipGo = new GameObject("Restart", typeof(RectTransform), typeof(Image));
             chipGo.transform.SetParent(_hud.transform, false);
             _restartChip = (RectTransform)chipGo.transform;
-            _restartChip.anchorMin = _restartChip.anchorMax = _restartChip.pivot = new Vector2(1f, 1f);
-            _restartChip.anchoredPosition = new Vector2(-36f, -24f);
-            _restartChip.sizeDelta = new Vector2(330f, 92f);
+            // Pivot in the middle so the stuck nudge rocks in place rather than swinging from a corner.
+            _restartChip.anchorMin = _restartChip.anchorMax = new Vector2(1f, 1f);
+            _restartChip.pivot = new Vector2(0.5f, 0.5f);
+            _restartChip.sizeDelta = new Vector2(400f, 92f);
+            _restartChip.anchoredPosition = new Vector2(-36f - 200f, -24f - 46f);
             _restartBg = chipGo.GetComponent<Image>();
             _restartBg.color = RestartChipColor;
             _restartBg.raycastTarget = false;
@@ -668,6 +671,7 @@ namespace LetterPlatformer.Game
             _hud.SetActive(false);
 
             _title = Label(root, "Title", new Vector2(0.5f, 1f), new Vector2(0f, -150f), 104f, Palette.Accent, TextAlignmentOptions.Top);
+            _titleWave = _title.gameObject.AddComponent<TextWave>();
             _title.characterSpacing = 6f;
             _subtitle = Label(root, "Subtitle", new Vector2(0.5f, 1f), new Vector2(0f, -290f), 34f, Palette.Text, TextAlignmentOptions.Top);
             _body = Label(root, "Body", new Vector2(0.5f, 0.5f), new Vector2(0f, 150f), 46f, Palette.Text, TextAlignmentOptions.Center);

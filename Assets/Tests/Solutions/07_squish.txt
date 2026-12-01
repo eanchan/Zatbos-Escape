@@ -11,9 +11,10 @@ down on
 wait 0.5
 down off
 hold right
-until x > 10.0
+until x > 9.6
 hold none
-wait 0.55
+until hazard 7 x < 7.5
+until hazard 7 x > 9.0
 shift
 wait 1.5
 hold left
@@ -21,5 +22,12 @@ until x < 3.9
 hold none
 wait 1.6
 jump 0.5
+hold right
+until x > 7.1
+until grounded
+hold none
+down on
+until y < 5.5
+down off
 hold right
 until x > 14

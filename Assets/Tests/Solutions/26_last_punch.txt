@@ -1,0 +1,25 @@
+# last punch: only b jumps high enough to reach the exit, and only B can push the crate it needs as a step. So:
+# grow, drop down the hole, push the crate all the way to the cliff, THEN walk back and punch the 1 to be b again,
+# and climb the crate to the exit. (Punch first and b can't move the crate; ram the 1 with the crate and B is stuck.)
+hold right
+until form B
+until x > 5.0
+hold none
+until y < 8
+until grounded
+wait 0.2
+hold right          # shove the crate along to the cliff
+until x > 12.2
+hold none
+wait 0.2
+hold left           # back to the 1: punch it, and be b
+until form b
+hold none
+wait 0.3
+hold right
+until x > 12.3
+jump 0.6            # onto the crate
+until grounded
+hold right
+jump 0.6            # up onto the cliff
+until x > 22.2

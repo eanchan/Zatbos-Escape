@@ -53,7 +53,7 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
   stops it (wall, closed door, a crate that won't move); keys do nothing mid-roll. Rolling, it flattens numbers,
   bursts `+` walls, shoves crates and rolls over one-tile gaps (it drops into wider ones and keeps rolling). Standing
   still, a number still kills it. **Shift** shrinks it back to o where it is.
-- Stations keep your case, so one shift can do two jobs (T glides onto a `b` station and becomes B). l/L are gone.
+- Stations (ghost letters, one use each) only take a lowercase letter: shifted (a capital or a wound z) you're stuck as you are until you unshift. A rolling O that hits something it can't move unrolls to o. l/L are gone.
 - Code: `Sim/WorldTurret.cs`; tests `Tests/EditMode/StandardRulesTests.cs`.
 
 | # | Level | Teaches |
@@ -70,6 +70,7 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 10 | two ways | a or z at the top: the obvious a route only breaks one of two cracked walls; z goes away and crawls back |
 | 11 | drop it | as A, shoot a crate down a hole: it squashes a spike and becomes a stepping stone over the pit |
 | 12 | sink | A lands on a floating crate and sinks with it; at the bottom it fires through a window onto a plate |
+| 13 | unseen | the 9 runs at whatever it sees: keep high over it on the bridges, show yourself only from the far side so it runs into the plate well |
 | 14 | ferry | crates hide you from a `9`; shoot them into the canal as a raft; it crosses into a plate well and holds the door |
 | 15 | roller well | shoot a `0`'s cracked wall; it rolls out into a plate well; the door opens |
 | 16 | gallery | (showcase of the art) |
@@ -82,7 +83,7 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 23 | updraft | the updraft lifts t into the shift; T hovers, then glides |
 | 24 | boulder | O rolls over holes, through 1s and a cracked wall; shift back to o and climb |
 | 25 | stopper | hop the crate, grow, roll back: O shoves it onto the plate by the wall |
-| 26 | two jobs | one shift: T glides the spikes onto a `b` station, becomes B, punches the guard |
+| 26 | last punch | (24x14) B shoves the crate to the cliff first, then punches the 1 to be b and climbs (punch first and b can't push; ram the 1 and B can't climb) |
 | 27 | switchback | two shifts: roll right, climb, roll left, climb |
 | 28 | two chargers | lure the top 9 into a pit as b; grow and let the bottom 9 charge into B's punch |
 | 29 | alphabet soup | (32x18) every letter shifts once, up three floors: A shoots, z squeezes and bursts, B punches, O rolls, T glides |
@@ -90,6 +91,7 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 31 | deep end | B sinks and walks under the wall; punching the 1 on the bottom turns it into b, which floats up to the exit |
 | 32 | high and far | (24x14) t bounces on a spring into a shift in mid-air, and T glides over 13 spikes |
 | 33 | nami's ragebait | (Nami's, 32x18) four shifts: shoot a crate onto a plate, crack the wall, dodge the 9, ride the updraft, B under the 8s and sink to the exit |
+| 35 | a all the way | (24x14) stay a: hop the z ghost and the early ↑, grow only at the last ↑ to shoot the cracked wall by the exit |
 | 34 | pocket change | o jumps into the shift over the pool; O sinks and rolls along the bottom (half speed is still fast enough) to smash the cracked wall into a dry pocket; back to o, the z station, wind up, crawl under the low ceiling to the exit |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).

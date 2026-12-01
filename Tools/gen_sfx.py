@@ -146,6 +146,11 @@ def main():
     sp = lowpass(noise(0.25), 0.35); write("sfx_splash", sp * np.exp(-t(0.25) * 12), 0.4)
     write("sfx_crate_land", mix(env(lowpass(noise(0.12), 0.15), decay_pow=2.5), env(sweep(110, 60, 0.12), decay_pow=2)), 0.55)
     write("sfx_ui_click", env(lowpass(noise(0.02), 0.5), decay_pow=1.5), 0.4)
+    # O revving on the spot (0.6 s) before it rolls: a rising, wobbling engine note that cuts off as it goes
+    tr = t(0.62); f = 70 + 260 * (tr / tr[-1]) ** 1.6
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    eng = (np.sign(np.sin(ph)) * 0.5 + np.sin(2 * ph) * 0.5) * (0.6 + 0.4 * np.sin(2 * np.pi * 22 * tr))
+    write("sfx_rev", fade(eng * np.minimum(1, tr / 0.05) * (0.5 + 0.5 * tr / tr[-1]) + lowpass(noise(0.62), 0.1) * 0.15, 30), 0.35)
     # no music for now (removed Nov 2026); music_loop() is kept for later
     print("wrote", sorted(p.name for p in OUT.glob("*.wav")))
 

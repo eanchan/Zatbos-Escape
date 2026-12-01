@@ -1,4 +1,5 @@
-# drop it: as A, shoot the crate down the hole; it squashes the spike it lands on and becomes a stepping stone.
+# drop it: as A, shoot the crate down the hole; it falls down the shaft onto the 1 in the pit and fills it, so the
+# low corridor is walkable all the way to the exit (no jumping needed).
 hold right
 until x > 1.6
 jump 0.5            # onto the step and up to the upper room
@@ -8,15 +9,11 @@ wait 0.3
 frames 33 right     # lean right and tip over
 hold none
 wait 1.0
-shift               # the crate slides down the hole onto a spike
+shift               # the crate slides down the hole and the shaft onto the 1
 wait 1.5
 hold left
 until x < 3.2       # back off the upper floor, down onto the step
 hold none
 wait 0.6
-hold right          # into the low corridor
-until x > 8.4
-jump 0.2            # onto the crate
-until x > 11.6
-jump 0.1            # a low hop over the last gap (a high one goes up the hole)
+hold right          # down into the low corridor and along it, over the crate
 until x > 14

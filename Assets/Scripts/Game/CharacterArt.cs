@@ -69,6 +69,26 @@ namespace LetterPlatformer.Game
             return t;
         }
 
+        /// <summary>The letters' ink blue, a touch lighter (it read too dark on the paper); other colours untouched.</summary>
+        private static Texture2D Brighter(Texture2D src)
+        {
+            Color32[] px = src.GetPixels32();
+            bool any = false;
+            for (int i = 0; i < px.Length; i++)
+            {
+                Color32 c = px[i];
+                if (c.a == 0 || c.b < c.r + 50 || c.b < c.g + 50) continue;
+                byte Up(byte v) => (byte)Mathf.Min(255f, v * 1.25f + 0.1f * (255f - v * 1.25f));
+                px[i] = new Color32(Up(c.r), Up(c.g), Up(c.b), c.a);
+                any = true;
+            }
+            if (!any) return src;
+            var t = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false) { name = src.name, filterMode = src.filterMode };
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        }
+
         public static bool Has(string key) => key != null && Get(key) != null;
 
         public static Set Get(string key)
@@ -79,6 +99,7 @@ namespace LetterPlatformer.Game
             Texture2D[] texs = Resources.LoadAll<Texture2D>("Art/" + (grey ? key.Substring(GreyPrefix.Length) : key));
             if (texs.Length == 0) return Sets[key] = null;
             if (grey) texs = System.Array.ConvertAll(texs, Greyed);
+            else if (!char.IsDigit(key[0]) && key != "shift") texs = System.Array.ConvertAll(texs, Brighter);
             System.Array.Sort(texs, (a, b) => string.CompareOrdinal(a.name, b.name));
             // Group animation frames ("1_main_f1", "1_main_f2") into one layer.
             var groups = new List<List<Texture2D>>();

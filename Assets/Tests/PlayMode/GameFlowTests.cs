@@ -94,7 +94,7 @@ namespace LetterPlatformer.Tests
             StringAssert.Contains("shifts", g.BodyText);
             Assert.That(Progress.IsCompleted(LevelCatalog.Levels[0].Id));
             Assert.That(g.IsUnlocked(1));
-            Assert.That(g.IsUnlocked(2), Is.False);
+            Assert.That(g.IsUnlocked(LevelCatalog.Count - 1), "every level is open");
             g.Next();
             yield return new WaitForSecondsRealtime(0.8f);
             Assert.That(g.LevelIndex, Is.EqualTo(1));

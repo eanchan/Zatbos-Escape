@@ -82,9 +82,13 @@ namespace LetterPlatformer.Tests
             Seconds(small, 2f, Right);
             Assert.That(small.Player.X, Is.GreaterThan(12f));
 
+            // Big O rolls into the tunnel mouth, can't go on, and unrolls to o where it stopped.
             World big = Make("O", Tunnel);
-            Seconds(big, 2f, Right);
+            Seconds(big, 0.3f); // land first: a roll starts on the ground
+            Seconds(big, 0.1f, Right);
+            Seconds(big, 1.5f);
             Assert.That(big.Player.X, Is.LessThan(6f));
+            Assert.That(big.Player.Form.Glyph, Is.EqualTo('o'));
         }
 
         [Test]
@@ -363,7 +367,7 @@ namespace LetterPlatformer.Tests
         }
 
         [Test]
-        public void StationsSwapTheLetterAndKeepTheCase()
+        public void StationsSwapLowercaseLettersOnly()
         {
             string[] map =
             {
@@ -380,9 +384,13 @@ namespace LetterPlatformer.Tests
             Shift(small);
             Assert.That(small.Player.Form.Glyph, Is.EqualTo('O'));
 
+            // Shifted, you're stuck as you are: a rolling O goes straight through the ghost a (and leaves it there).
             World big = Make("O", map);
-            Seconds(big, 3f, Right);
-            Assert.That(big.Player.Form.Glyph, Is.EqualTo('A'), "O through the a station is A: the case is kept");
+            Seconds(big, 0.3f);
+            Seconds(big, 0.1f, Right);
+            Seconds(big, 3f);
+            Assert.That(big.Player.Form.Glyph, Is.Not.EqualTo('A'));
+            Assert.That(big.Player.Form.Family, Is.EqualTo('o'));
         }
 
         [Test]

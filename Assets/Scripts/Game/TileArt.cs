@@ -75,7 +75,7 @@ namespace LetterPlatformer.Game
         {
             if (plate.name == "Button")
             {
-                plate.localPosition = new Vector3(cell.x + 0.5f, cell.y + 0.5f - (down ? 0.07f : 0f), 0f);
+                plate.localPosition = new Vector3(cell.x + 0.5f, cell.y + 0.5f - (down ? 0.12f : 0f), 0f);
                 return;
             }
             plate.localScale = new Vector3(0.9f, down ? 0.08f : 0.2f, 1f);
@@ -104,14 +104,14 @@ namespace LetterPlatformer.Game
                     SpriteAt(tr, "Wall", art, center, Color.white, mat, 0);
                     break;
                 case TileType.Overhang when (art = Tile("lowceiling_" + lr)) != null:
-                    SpriteAt(tr, "Low ceiling", art, center, Color.white, mat, 0);
+                    Jitter.Add(SpriteAt(tr, "Low ceiling", art, center, Color.white, mat, 0), new Vector2(0.012f, -0.012f), 0.6f, 0.02f, (x * 7 + y) % 2 * 0.5f);
                     break;
                 case TileType.Cracked when (art = Tile("cracked_f1")) != null:
                     Flipbook.Add(SpriteAt(tr, "Cracked", art, center, Color.white, mat, 0), new[] { art, Tile("cracked_f2") ?? art });
                     Cracks(tr, x, y, mat);
                     break;
                 case TileType.Bridge when (art = Tile("bridge_" + lr)) != null:
-                    SpriteAt(tr, "Bridge", art, center, Color.white, mat, 0);
+                    Jitter.Add(SpriteAt(tr, "Bridge", art, center, Color.white, mat, 0), new Vector2(0.01f, 0.012f), -0.7f, 0.04f, (x * 7 + y) % 2 * 0.5f);
                     break;
                 case TileType.Spring when (art = Tile("spring_base")) != null:
                     SpriteAt(tr, "Base", art, center, Color.white, mat, 1);
@@ -119,23 +119,50 @@ namespace LetterPlatformer.Game
                     break;
                 case TileType.Updraft when (art = Tile("updraft_" + tb)) != null:
                     built.Caret = SpriteAt(tr, "Updraft", art, center, Color.white, mat, -1);
+                    Jitter.Add(built.Caret, new Vector2(0.015f, 0.05f), 1.2f, 0.05f, (x + y) % 2 * 0.5f);
                     break;
                 case TileType.Water when (art = Tile("water_" + lr + tb)) != null:
                     Glyphs.Quad(tr, "Water", center, Vector2.one, Palette.WithAlpha(Palette.Water, 0.15f), mat, 9);
                     SpriteAt(tr, "Waves", art, center, new Color(1f, 1f, 1f, 0.6f), mat, 9);
                     break;
                 case TileType.Plate when (art = Tile("switch_base")) != null:
+                {
+                    // A chunky button in its wire's colour with a soft aura, so you can see what it'll unlock.
                     Color pc = Palette.ForChannel(channel);
-                    SpriteAt(tr, "Base", art, center, pc, mat, 1);
+                    if (Tile("glow") != null)
+                        SpriteAt(tr, "Aura", Tile("glow"), center + new Vector2(0f, -0.3f), Palette.WithAlpha(pc, 0.55f), mat, 0, 1.3f);
+                    SpriteAt(tr, "Base", art, center, Color.Lerp(pc, Color.black, 0.25f), mat, 1);
                     if (Tile("switch_button") != null)
-                        built.Plate = SpriteAt(tr, "Button", Tile("switch_button"), center, pc, mat, 2).transform;
-                    break;
-                case TileType.Door when (art = Tile((doorsOpen ? "door_open_" : "door_closed_") + tb)) != null:
                     {
-                        // Same colour as the plates that open it. Shut, it's a solid block of that colour; open, a faint outline.
+                        var button = new GameObject("Button").transform;
+                        button.SetParent(tr, false);
+                        button.localPosition = center;
+                        // The art's button is a thin strip (0.10..0.20 up the cell): stretch it taller from its bottom.
+                        const float tall = 2.2f;
+                        SpriteRenderer b = SpriteAt(button, "Art", Tile("switch_button"), new Vector2(0f, 0.398f * (tall - 1f)), pc, mat, 2);
+                        b.transform.localScale = new Vector3(1f, tall, 1f);
+                        built.Plate = button;
+                    }
+                    break;
+                }
+                case TileType.Door when (art = Tile("door_open_" + tb)) != null:
+                    {
+                        // Same colour as the plates that open it. Shut: the whole door drawn solid on a tint of that
+                        // colour, with a padlock; open: just a see-through ghost of it.
                         Color wire = Palette.ForChannel(channel);
-                        if (!doorsOpen) Glyphs.Quad(tr, "Fill", center, Vector2.one, Color.Lerp(wire, Color.white, 0.15f), mat, 0);
-                        SpriteAt(tr, "Door", art, center, doorsOpen ? Palette.WithAlpha(wire, 0.35f) : Color.Lerp(wire, Color.black, 0.45f), mat, 1);
+                        if (doorsOpen)
+                        {
+                            SpriteAt(tr, "Door", art, center, Palette.WithAlpha(wire, 0.22f), mat, 1);
+                            break;
+                        }
+                        Glyphs.Quad(tr, "Fill", center, Vector2.one, Palette.WithAlpha(Color.Lerp(wire, Color.white, 0.35f), 0.55f), mat, 0);
+                        SpriteAt(tr, "Door", art, center, Color.Lerp(wire, Color.black, 0.35f), mat, 1);
+                        bool bottom = !Same(0, -1);
+                        if (bottom && Tile("lock") != null)
+                        {
+                            SpriteAt(tr, "Lock plate", Tile("lock"), center + new Vector2(0f, 0.02f), Color.white, mat, 2, 0.62f);
+                            SpriteAt(tr, "Lock", Tile("lock"), center + new Vector2(0f, 0.02f), Color.Lerp(wire, Color.black, 0.5f), mat, 3, 0.5f);
+                        }
                         break;
                     }
                 case TileType.Exit when (art = Tile("exit")) != null:

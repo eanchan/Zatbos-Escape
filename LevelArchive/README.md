@@ -9,3 +9,5 @@ Levels taken out of the game but kept for reference.
   crossword-style remixes, then back in the game Nov 30 (copies of these files are in `Assets/Resources/Levels`).
 - `nami_remix/`: Nami's crossword-style remixes of 01–05, in the game Nov 29–30 2026. Taken out because the open edges
   and scattered black squares read as a maze in the first five (tutorial) levels.
+- `shifted_swaps/`: `26_two_jobs`, which needed a ghost letter to change you while shifted (T into B). Taken out Dec 1
+  2026 when the rule became "no changing letter while shifted: unshift first".

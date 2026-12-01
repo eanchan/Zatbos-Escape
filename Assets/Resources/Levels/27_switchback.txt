@@ -1,7 +1,6 @@
 title: switchback
 start: o
 screen: 24x14
-note 12 2: grow, roll, shrink, climb
 ---
 ########################
 #......................#

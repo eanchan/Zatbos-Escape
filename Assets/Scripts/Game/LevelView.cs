@@ -310,6 +310,9 @@ namespace LetterPlatformer.Game
             SimEvent?.Invoke(e);
             switch (e.Type)
             {
+                case SimEventType.Rev:
+                    AudioService.Play(SfxId.Rev);
+                    break;
                 case SimEventType.Jump:
                 case SimEventType.WallJump:
                     AudioService.Play(SfxId.Jump, 0.8f);
@@ -456,7 +459,7 @@ namespace LetterPlatformer.Game
                 if (World.Tile(x, y) != TileType.Exit) continue;
                 var c = new Vector2(x + 0.5f, y + 0.5f);
                 float d = (c - center).sqrMagnitude;
-                if (d < best) { best = d; at = new Vector2(x + 0.5f, y + 0.12f); }
+                if (d < best) { best = d; at = new Vector2(x + 0.5f, y + 0.07f); } // the doorway's own floor line
             }
             return at;
         }
@@ -624,7 +627,16 @@ namespace LetterPlatformer.Game
             {
                 Hazard h = World.Hazards[i];
                 Vector2 prev = i < _prevHazards.Length ? _prevHazards[i] : new Vector2(h.X, h.Y);
-                _hazards[i].localPosition = Vector2.Lerp(prev, new Vector2(h.X, h.Y), alpha);
+                var hp = new Vector2(h.X, h.Y);
+                Vector2 at = Vector2.Lerp(prev, hp, alpha);
+                if ((hp - prev).sqrMagnitude < 1e-6f && h.Y > -50f)
+                {
+                    // Standing still, a number twitches inside its box: side to side, up and down, itching to go.
+                    int tick = Mathf.FloorToInt(Time.unscaledTime * 11f);
+                    float jx = Mathf.Sin(tick * 12.9898f + i * 78.233f) * 43758.5453f, jy = Mathf.Sin(tick * 39.346f + i * 11.135f) * 24634.6345f;
+                    at += new Vector2(jx - Mathf.Floor(jx) - 0.5f, jy - Mathf.Floor(jy) - 0.5f) * 0.07f;
+                }
+                _hazards[i].localPosition = at;
                 UpdateAlert(i, h, _hazards[i].localPosition);
             }
             foreach (var (cell, t) in _plates) TileArt.PressPlate(t, cell, World.PlatePressed(cell));

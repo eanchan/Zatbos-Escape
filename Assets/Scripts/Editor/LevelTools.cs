@@ -105,5 +105,35 @@ namespace LetterPlatformer.Editor
             }
             return sb.ToString();
         }
+
+        /// <summary>
+        /// How forgiving a level is: runs its solution <paramref name="runs"/> times as a sloppy player (each command
+        /// 0..<paramref name="lagFrames"/> steps late, waits ±10%) and returns the share that finish with no deaths.
+        /// </summary>
+        public static float Robustness(string id, int runs = 20, int lagFrames = 5, int seed = 1)
+        {
+            string script = File.ReadAllText($"{SolutionDir}/{id}.txt");
+            LevelData level = Load(id);
+            int ok = 0;
+            for (int i = 0; i < runs; i++)
+            {
+                SolutionRunner.Result r = SolutionRunner.Run(new World(level), script, false, null, null,
+                    new System.Random(seed * 7919 + i), lagFrames);
+                if (r.Completed && r.Deaths == 0) ok++;
+            }
+            return ok / (float)runs;
+        }
+
+        public static string RobustnessAll(int runs = 20, int lagFrames = 5)
+        {
+            var sb = new StringBuilder();
+            foreach (string f in Directory.GetFiles(LevelDir, "*.txt"))
+            {
+                string id = Path.GetFileNameWithoutExtension(f);
+                if (!File.Exists($"{SolutionDir}/{id}.txt")) continue;
+                sb.AppendLine($"{id}: {Robustness(id, runs, lagFrames) * 100f:0}%");
+            }
+            return sb.ToString();
+        }
     }
 }

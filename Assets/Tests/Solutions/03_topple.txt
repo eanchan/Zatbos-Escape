@@ -1,7 +1,7 @@
 # topple: hop the spikes to the far shift, tip left and shoot the cracked pair; back over, into the near shift,
 # tip off the edge down through the cracks, and shoot the crate onto the plate.
 hold right
-until x > 9.6
+until x > 9.1
 jump 0.4
 until form A
 hold none

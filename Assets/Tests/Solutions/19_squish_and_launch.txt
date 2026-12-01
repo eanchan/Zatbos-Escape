@@ -3,9 +3,9 @@
 hold right
 until x > 3.0
 jump 0.4
-until x > 10.4
+until x > 15.2
 hold none
-wait 3.3            # the 7 walks over
+until hazard 7 x < 14.6  # the 7 walks over
 shift               # its crates fire into the roof: squished
 wait 1.0
 hold right

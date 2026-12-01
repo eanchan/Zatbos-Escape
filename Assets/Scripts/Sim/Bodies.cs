@@ -115,6 +115,8 @@ namespace LetterPlatformer.Sim
     public enum SimEventType
     {
         Jump,
+        /// <summary>O starts revving on the spot before it rolls off.</summary>
+        Rev,
         WallJump,
         Land,
         Bump,

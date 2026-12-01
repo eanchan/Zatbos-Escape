@@ -1,0 +1,25 @@
+# unseen: the 9 runs at whatever it sees. Seen from the left, it runs off into the pit and the door stays shut.
+# So climb out of the nook and keep high over the bridges; drop down only past the well: seen from the right, it runs
+# into the well, onto the plate, and the door opens.
+jump 0.5            # up through the bridge in the nook
+until grounded
+wait 0.1
+jump 0.5            # onto the wall top
+hold right
+until x > 2.4
+until grounded
+until x > 5.3
+jump 0.4
+until x > 7.0
+until grounded
+until x > 9.3
+jump 0.4
+until x > 11.0
+until grounded
+hold none
+down on             # drop through the bridge, past the well
+wait 0.3
+down off
+until doors open
+hold right
+until x > 14.2

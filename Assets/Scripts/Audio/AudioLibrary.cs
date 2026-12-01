@@ -21,6 +21,7 @@ namespace LetterPlatformer.Audio
         Splash,
         CrateLand,
         UiClick,
+        Rev,
     }
 
     /// <summary>Clip table for <see cref="SfxId"/>. Clips are synthesized by Tools/gen_sfx.py; filled by ProjectSetup.</summary>

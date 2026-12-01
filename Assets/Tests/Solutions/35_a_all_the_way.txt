@@ -1,0 +1,28 @@
+# a all the way: the cracked wall by the exit needs A's shot, so arrive as a: hop every z ghost (a z can't shoot)
+# and the ↑ on the way (A can't walk; you'd have to fire it off), up the bridges, and only grow at the last ↑.
+hold right
+until x > 2.4
+jump 0.5            # over the ↑
+until grounded
+until x > 9.4
+jump 0.5            # over the z
+until grounded
+until x > 16.4
+jump 0.5            # up onto the bridges
+until grounded
+hold left
+jump 0.6            # up onto the top floor
+until grounded
+until x < 12.4
+jump 0.5            # over the z
+until grounded
+until form A        # the last ↑
+hold none
+wait 0.3
+frames 33 left      # lean left, tip over
+hold none
+wait 0.9
+shift               # fire through the cracked wall
+wait 0.5
+hold left
+until x < 1.8

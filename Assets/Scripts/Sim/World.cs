@@ -90,7 +90,8 @@ namespace LetterPlatformer.Sim
         private Snapshot _levelStart;
 
         /// <summary>How long O revs on the spot before it rolls.</summary>
-        public const float RollChargeSeconds = 0.35f;
+        public const float RollChargeSeconds = 0.6f;
+        private bool _bumpUnroll;
 
         public TileType Tile(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height ? _tiles[y * Width + x] : TileType.Empty;
         public IReadOnlyList<Vector2Int> Plates => _plates;
@@ -193,6 +194,11 @@ namespace LetterPlatformer.Sim
             float move = Mathf.Clamp(input.MoveX, -1f, 1f);
             bool turret = IsTurret(p.Form);
             if (Mathf.Abs(move) < 0.01f) p.HeldThroughGrow = false;
+            if (_bumpUnroll)
+            {
+                _bumpUnroll = false;
+                if (p.Form.Rolls) Unroll();
+            }
             if (p.TipDir != 0)
             {
                 // Mid-fall: nothing to do but wait for the thud.
@@ -227,6 +233,7 @@ namespace LetterPlatformer.Sim
                 {
                     p.RollDir = move > 0f ? 1 : -1;
                     p.RollCharge = RollChargeSeconds;
+                    Emit(SimEventType.Rev, p.Center, p.RollDir);
                 }
                 move = 0f;
                 p.JumpBuffer = 0f;
@@ -350,6 +357,7 @@ namespace LetterPlatformer.Sim
                         p.RollDir = 0;
                         p.VX = 0f;
                         Emit(SimEventType.Bump, p.Center);
+                        _bumpUnroll = true; // a roll that hits something it can't move ends as a small o (next step)
                     }
                 }
             }
@@ -434,7 +442,8 @@ namespace LetterPlatformer.Sim
                         Emit(SimEventType.Exit, p.Center);
                         return;
                     case TileType.Spring:
-                        if (!p.Form.Heavy && p.VY <= 0f && b.MinY < y + 0.6f)
+                        // The coil is narrower than its cell: only its middle 60% bounces you.
+                        if (!p.Form.Heavy && p.VY <= 0f && b.MinY < y + 0.5f && b.MaxX > x + 0.2f && b.MinX < x + 0.8f)
                         {
                             p.VY = Mathf.Sqrt(2f * p.Form.Gravity * SpringHeight);
                             p.Grounded = false;
@@ -460,7 +469,8 @@ namespace LetterPlatformer.Sim
             p.InWater = Tile(Mathf.FloorToInt(c.x), Mathf.FloorToInt(c.y)) == TileType.Water;
             if (p.InWater != wasInWater) Emit(SimEventType.Splash, c, p.InWater ? 1f : 0f);
 
-            if (station != '\0' && station != p.Form.Family)
+            // Shifted (a capital or a wound z), you're stuck as you are: unshift before a ghost letter will take you.
+            if (station != '\0' && station != p.Form.Family && !p.Form.IsUpper && !p.Form.Wound)
             {
                 LetterForm target = LetterForms.WithFamily(p.Form, station);
                 if (target != null && TryChangeForm(target, false))
