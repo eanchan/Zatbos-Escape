@@ -17,8 +17,15 @@ hold none
 wait 0.4
 jump 0.4
 hold right
-until x > 10.2
+until x > 9.9
 hold none
 wait 0.6
 jump 0.5
 hold right
+# (if the crate bobbed and the jump didn't take, jump again, as anyone would)
+until grounded
+jump 0.5
+wait 0.6
+until grounded
+jump 0.5
+wait 0.6

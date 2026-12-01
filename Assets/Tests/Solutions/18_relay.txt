@@ -31,7 +31,7 @@ until grounded
 wait 0.2
 hold left
 jump 0.3            # onto the floating crate
-until x < 9.9
+until x < 10.1
 hold none
 until grounded
 wait 0.3

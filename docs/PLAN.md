@@ -83,11 +83,11 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 | 23 | updraft | the updraft lifts t into the shift; T hovers, then glides |
 | 24 | boulder | O rolls over holes, through 1s and a cracked wall; shift back to o and climb |
 | 25 | stopper | hop the crate, grow, roll back: O shoves it onto the plate by the wall |
-| 26 | last punch | (24x14) B shoves the crate to the cliff first, then punches the 1 to be b and climbs (punch first and b can't push; ram the 1 and B can't climb) |
 | 27 | switchback | two shifts: roll right, climb, roll left, climb |
 | 28 | two chargers | lure the top 9 into a pit as b; grow and let the bottom 9 charge into B's punch |
 | 29 | alphabet soup | (32x18) every letter shifts once, up three floors: A shoots, z squeezes and bursts, B punches, O rolls, T glides |
 | 30 | save the punch | B shoves the crate through the first 1 into a hole, saves its punch for the second, shrinks to fit the gap |
+| 30b | last punch | (24x14) B shoves the crate to the cliff first, then punches the 1 to be b and climbs (punch first and b can't push; ram the 1 and B can't climb) |
 | 31 | deep end | B sinks and walks under the wall; punching the 1 on the bottom turns it into b, which floats up to the exit |
 | 32 | high and far | (24x14) t bounces on a spring into a shift in mid-air, and T glides over 13 spikes |
 | 33 | nami's ragebait | (Nami's, 32x18) four shifts: shoot a crate onto a plate, crack the wall, dodge the 9, ride the updraft, B under the 8s and sink to the exit |
