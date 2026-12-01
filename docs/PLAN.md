@@ -58,41 +58,41 @@ the start to the exit is the puzzle. It's a puzzle platformer, not a speedrun or
 
 | # | Level | Teaches |
 |---|---|---|
-| 01 | point and shoot | grow on the ground, shoot up through a crack, jump through; (note appears) lean, tip, shoot a wall |
-| 02 | heavy drop | (designer) jump into a shift: A drops through cracks; a `9` charges from the left; tip, fire, exit right |
-| 03 | topple | (designer) stones over spikes to the far shift, shoot the cracks by the start, come back, topple through, knock the crate onto the plate |
-| 04 | raft | knock a crate into the water: from the water you only swim-jump, from the floating crate you reach the ledge |
-| 05 | lure | a `9` in a low hall: let it see you across a pit and it runs in |
-| 06 | wind up | (designer) wind up, slide under `=`, fire the crates up; wind up again, burst the cracks from below |
-| 07 | squish | (designer) spring up through the shift, drop from the bridge's end, fire the crate under the 7 into the roof |
-| 08 | launch | a crate on a shelf is fired up through a one-way bridge onto a plate; the door opens |
-| 09 | a to z | (designer) springs, the pillar shift as A to knock the crate under the plate, then z fires it up three levels |
-| 10 | two ways | a or z at the top: the obvious a route only breaks one of two cracked walls; z goes away and crawls back |
-| 11 | drop it | as A, shoot a crate down a hole: it squashes a spike and becomes a stepping stone over the pit |
-| 12 | sink | A lands on a floating crate and sinks with it; at the bottom it fires through a window onto a plate |
-| 13 | unseen | the 9 runs at whatever it sees: keep high over it on the bridges, show yourself only from the far side so it runs into the plate well |
-| 14 | ferry | crates hide you from a `9`; shoot them into the canal as a raft; it crosses into a plate well and holds the door |
-| 15 | roller well | shoot a `0`'s cracked wall; it rolls out into a plate well; the door opens |
-| 16 | gallery | (showcase of the art) |
-| 17 | two keys | two wires: a shot crate into a well, then z fires a crate up onto the other plate |
-| 18 | relay | ferry a 9 into a plate well; then knock a crate into the pool as a step |
-| 19 | squish and launch | two wind-ups: squish the 7 on the roof, then fire a crate onto the plate |
-| 20 | brawn | B punches the tunnel's 1 and is b again; only b can jump up to the exit |
-| 21 | battering ram | B shoves the crate through the first 1 into a well and saves its punch for the second |
-| 22 | glide | T jumps off the ledge and glides over a pit of spikes |
-| 23 | updraft | the updraft lifts t into the shift; T hovers, then glides |
-| 24 | boulder | O rolls over holes, through 1s and a cracked wall; shift back to o and climb |
-| 25 | stopper | hop the crate, grow, roll back: O shoves it onto the plate by the wall |
-| 27 | switchback | two shifts: roll right, climb, roll left, climb |
-| 28 | two chargers | lure the top 9 into a pit as b; grow and let the bottom 9 charge into B's punch |
-| 29 | alphabet soup | (32x18) every letter shifts once, up three floors: A shoots, z squeezes and bursts, B punches, O rolls, T glides |
-| 30 | save the punch | B shoves the crate through the first 1 into a hole, saves its punch for the second, shrinks to fit the gap |
-| 30b | last punch | (24x14) B shoves the crate to the cliff first, then punches the 1 to be b and climbs (punch first and b can't push; ram the 1 and B can't climb) |
-| 31 | deep end | B sinks and walks under the wall; punching the 1 on the bottom turns it into b, which floats up to the exit |
-| 32 | high and far | (24x14) t bounces on a spring into a shift in mid-air, and T glides over 13 spikes |
-| 33 | nami's ragebait | (Nami's, 32x18) four shifts: shoot a crate onto a plate, crack the wall, dodge the 9, ride the updraft, B under the 8s and sink to the exit |
-| 35 | a all the way | (24x14) stay a: hop the z ghost and the early ↑, grow only at the last ↑ to shoot the cracked wall by the exit |
-| 34 | pocket change | o jumps into the shift over the pool; O sinks and rolls along the bottom (half speed is still fast enough) to smash the cracked wall into a dry pocket; back to o, the z station, wind up, crawl under the low ceiling to the exit |
+| 01 | first shot | grow on the ground, shoot up through a crack, jump through; (note appears) lean, tip, shoot a wall (was point and shoot) |
+| 02 | drop in | (designer) jump into a shift: A drops through cracks; a `9` charges from the left; tip, fire, exit right (was heavy drop) |
+| 03 | bait | a `9` in a low hall: let it see you across a pit and it runs in (was lure) |
+| 04 | float | knock a crate into the water: from the water you only swim-jump, from the floating crate you reach the ledge (was raft) |
+| 05 | timber | (designer) stones over spikes to the far shift, shoot the cracks by the start, come back, topple through, knock the crate onto the plate (was topple) |
+| 06 | trapdoor | as A, shoot a crate down a hole: it squashes a spike and becomes a stepping stone over the pit (was drop it) |
+| 07 | coil | (designer) wind up, slide under `=`, fire the crates up; wind up again, burst the cracks from below (was wind up) |
+| 08 | liftoff | a crate on a shelf is fired up through a one-way bridge onto a plate; the door opens (was launch) |
+| 09 | low roof | (designer) spring up through the shift, drop from the bridge's end, fire the crate under the 7 into the roof (was squish) |
+| 10 | fork | a or z at the top: the obvious a route only breaks one of two cracked walls; z goes away and crawls back (was two ways) |
+| 11 | swap | (designer) springs, the pillar shift as A to knock the crate under the plate, then z fires it up three levels (was a to z) |
+| 12 | tiptoe | the 9 runs at whatever it sees: keep high over it on the bridges, show yourself only from the far side so it runs into the plate well (was unseen) |
+| 13 | anchor | A lands on a floating crate and sinks with it; at the bottom it fires through a window onto a plate (was sink) |
+| 14 | crossing | crates hide you from a `9`; shoot them into the canal as a raft; it crosses into a plate well and holds the door (was ferry) |
+| 15 | rolling zero | shoot a `0`'s cracked wall; it rolls out into a plate well; the door opens (was roller well) |
+| 16 | line up | (showcase of the art) (was gallery) |
+| 17 | knuckles | B punches the tunnel's 1 and is b again; only b can jump up to the exit (was brawn) |
+| 18 | shove | B shoves the crate through the first 1 into a well and saves its punch for the second (was battering ram) |
+| 19 | hold back | B shoves the crate through the first 1 into a hole, saves its punch for the second, shrinks to fit the gap (was save the punch) |
+| 20 | sink or swim | B sinks and walks under the wall; punching the 1 on the bottom turns it into b, which floats up to the exit (was deep end) |
+| 21 | kite | T jumps off the ledge and glides over a pit of spikes (was glide) |
+| 22 | thermal | the updraft lifts t into the shift; T hovers, then glides (was updraft) |
+| 23 | rollout | O rolls over holes, through 1s and a cracked wall; shift back to o and climb (was boulder) |
+| 24 | brake | hop the crate, grow, roll back: O shoves it onto the plate by the wall (was stopper) |
+| 25 | small change | o jumps into the shift over the pool; O sinks and rolls along the bottom (half speed is still fast enough) to smash the cracked wall into a dry pocket; back to o, the z station, wind up, crawl under the low ceiling to the exit (was pocket change) |
+| 26 | zigzag | two shifts: roll right, climb, roll left, climb (was switchback) |
+| 27 | catapult | (24x14) t bounces on a spring into a shift in mid-air, and T glides over 13 spikes (was high and far) |
+| 28 | standoff | lure the top 9 into a pit as b; grow and let the bottom 9 charge into B's punch (was two chargers) |
+| 29 | keyring | two wires: a shot crate into a well, then z fires a crate up onto the other plate (was two keys) |
+| 30 | set up | (24x14) B shoves the crate to the cliff first, then punches the 1 to be b and climbs (punch first and b can't push; ram the 1 and B can't climb) (was last punch) |
+| 31 | double duty | two wind-ups: squish the 7 on the roof, then fire a crate onto the plate (was squish and launch) |
+| 32 | stay small | (24x14) stay a: hop the z ghost and the early ↑, grow only at the last ↑ to shoot the cracked wall by the exit (was a all the way) |
+| 33 | hand off | ferry a 9 into a plate well; then knock a crate into the pool as a step (was relay) |
+| 34 | spelling bee | (32x18) every letter shifts once, up three floors: A shoots, z squeezes and bursts, B punches, O rolls, T glides (was alphabet soup) |
+| 35 | tilted | (Nami's, 32x18) four shifts: shoot a crate onto a plate, crack the wall, dodge the 9, ride the updraft, B under the 8s and sink to the exit (was nami's ragebait) |
 
 The first prototype's 14 levels (free Shift, l/L) are in `LevelArchive/classic/` (not loaded).
 

@@ -29,13 +29,14 @@ Getting from the start to the exit is the puzzle. 35 levels, all open from the s
 | Restart the level | R |
 | Pause | Esc |
 
-The game includes a level editor (title screen → **level editor**, or F1 mid-level). Levels are plain text files.
+The game includes a level editor (title screen → **level editor**, or F1 mid-level). Levels are plain text files:
+*export* in the editor copies one to share. Made a level you like? Post it (or a screenshot) in the itch.io comments.
 
 ## Credits
 
 - Art: Nami Liu
 - Music: "woodylite" by Andrew Koh
-- Levels: the team (Nami's level 33, ragebait; her remixes of 01–05 are in `LevelArchive/nami_remix`)
+- Levels: the team (Nami's level 35, tilted; her remixes of 01–05 are in `LevelArchive/nami_remix`)
 - Code, rules and tools: Ean Chan
 - Fonts: Patrick Hand and Space Mono (SIL Open Font License)
 

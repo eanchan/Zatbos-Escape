@@ -8,7 +8,7 @@ using UnityEditor.SceneManagement;
 namespace LetterPlatformer.Editor
 {
     /// <summary>
-    /// Agent/CLI helpers: <c>LevelTools.Check("04_push")</c> plays the level with its solution script
+    /// Command-line helpers: <c>LevelTools.Check("04_push")</c> plays the level with its solution script
     /// (Assets/Tests/Solutions/&lt;id&gt;.txt) and reports the result, with a position trace when asked.
     /// </summary>
     public static class LevelTools

@@ -70,7 +70,7 @@ namespace LetterPlatformer.Tests
         {
             yield return Boot();
             GameRoot g = GameRoot.Instance;
-            g.OpenEditor("01_point_and_shoot");
+            g.OpenEditor("01_first_shot");
             yield return null;
             LevelEditor e = g.Editor;
             Assert.That(g.Current, Is.EqualTo(GameRoot.State.Editor));
@@ -124,7 +124,7 @@ namespace LetterPlatformer.Tests
         {
             yield return Boot();
             GameRoot g = GameRoot.Instance;
-            g.OpenEditor("01_point_and_shoot");
+            g.OpenEditor("01_first_shot");
             yield return null;
             LevelEditor e = g.Editor;
             yield return Tap(_kb.pKey);

@@ -104,7 +104,7 @@ namespace LetterPlatformer.Game
                     SpriteAt(tr, "Wall", art, center, Color.white, mat, 0);
                     break;
                 case TileType.Overhang when (art = Tile("lowceiling_" + lr)) != null:
-                    Jitter.Add(SpriteAt(tr, "Low ceiling", art, center, Color.white, mat, 0), new Vector2(0f, -0.008f), 0f, 0.015f);
+                    Flipbook.Add(SpriteAt(tr, "Low ceiling", art, center, Color.white, mat, 0), new[] { art, Tile("lowceiling_" + lr + "_f2") ?? art });
                     break;
                 case TileType.Cracked when (art = Tile("cracked_f1")) != null:
                     Flipbook.Add(SpriteAt(tr, "Cracked", art, center, Color.white, mat, 0), new[] { art, Tile("cracked_f2") ?? art });
@@ -119,7 +119,7 @@ namespace LetterPlatformer.Game
                     break;
                 case TileType.Updraft when (art = Tile("updraft_" + tb)) != null:
                     built.Caret = SpriteAt(tr, "Updraft", art, center, Color.white, mat, -1);
-                    Jitter.Add(built.Caret, new Vector2(0.015f, 0.05f), 1.2f, 0.05f, (x + y) % 2 * 0.5f);
+                    Flipbook.Add((SpriteRenderer)built.Caret, new[] { art, Tile("updraft_" + tb + "_f2") ?? art });
                     break;
                 case TileType.Water when (art = Tile("water_" + lr + tb)) != null:
                     Glyphs.Quad(tr, "Water", center, Vector2.one, Palette.WithAlpha(Palette.Water, 0.15f), mat, 9);

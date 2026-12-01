@@ -58,6 +58,7 @@ namespace LetterPlatformer.Game
         private TextMeshProUGUI _title, _subtitle, _body, _hudLevel, _hudShifts, _hudTime, _hudHint, _hudRestart;
         /// <summary>The game's name, spelled in crossword squares on the title screen (one place to change it).</summary>
         public const string GameName = "zatbo's escape";
+        private const int HintLevels = 10;
         private TitleTiles _titleTiles;
         private TitleParade _parade;
         private LevelGrid _grid;
@@ -534,11 +535,11 @@ namespace LetterPlatformer.Game
             _hudLevel.text = LevelLabel();
             _hudShifts.text = $"shifts  {World.Shifts}";
             _hudTime.text = Progress.FormatTime(World.Elapsed);
-            _hudHint.text = World.Player.Form.Wound
-                ? "wound up:   SHIFT  let the spring go      move  arrows / A D      pause  esc"
-                : World.IsTurret(World.Player.Form)
-                    ? "A:   hold ← →  lean and tip over      SHIFT  fire (you shrink)      pause  esc"
-                    : "move  arrows / A D      jump  space      collect ↑ to grow      pause  esc";
+            // Bare controls, only while they're new (the first ten levels); no other words in the levels.
+            _hudHint.text = _custom != null || LevelIndex >= HintLevels ? ""
+                : World.Player.Form.Wound ? "SHIFT  let go"
+                : World.IsTurret(World.Player.Form) ? "hold ← →  tip over      SHIFT  fire"
+                : "← →  move      space  jump";
         }
 
         /// <summary>A click or tap on the restart chip.</summary>

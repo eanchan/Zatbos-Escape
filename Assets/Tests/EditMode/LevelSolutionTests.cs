@@ -38,13 +38,13 @@ namespace LetterPlatformer.Tests
 
         /// <summary>
         /// No level should need perfect timing: replayed as a sloppy player (every input up to 5 steps, ~80 ms, late;
-        /// waits ±10%), the solution still has to get through without dying at least 60% of the time. Nami's ragebait is
+        /// waits ±10%), the solution still has to get through without dying at least 60% of the time. Nami's level (tilted) is
         /// the one level that's meant to be hard.
         /// </summary>
         [TestCaseSource(nameof(LevelIds))]
         public void LevelForgivesSloppyTiming(string id)
         {
-            if (id.Contains("ragebait")) Assert.Ignore("meant to be hard");
+            if (id.EndsWith("_tilted")) Assert.Ignore("meant to be hard");
             Assert.That(LevelTools.Robustness(id, runs: 20, lagFrames: 5), Is.GreaterThanOrEqualTo(0.6f));
         }
     }
